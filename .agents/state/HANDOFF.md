@@ -1,34 +1,34 @@
-# EduGrade Flow — Handoff de continuidad
+# EduGrade Flow — Handoff de continuidad (Fase 1 → Revisión Usuario + ChatGPT)
 
 - **Fecha:** 2026-11-24
-- **Rama y commit base:** `chore/orquestador-antigravity-v1` @ `95d7c6e` (`new readme`)
-- **Estado Git actual:** `M AGENTS.md`, `M src/app/demo/admin/revision/page.tsx`, `M src/components/ui/Button.tsx`, `?? .agents/` (sin `git add`/`commit`/`push`).
-- **Unidad cerrada técnicamente:** `FIX-TS-01` — Estado: `GATE_TECNICO_APROBADO` / `PENDIENTE_VALIDACION_MANUAL`.
+- **Rama y commit base:** `docs/plan-real-01` @ `e1b8f79` (`Merge pull request #1 from ang553/chore/orquestador-antigravity-v1`)
+- **Unidad completada:** `PLAN-01` (Fase 1: Contrato funcional, contratos Excel y roadmap técnico)
+- **Estado de gate:** `GATE_TECNICO_APROBADO` / `PENDIENTE_VALIDACION_MANUAL` (sin commits ni cambios en `src/`).
 
-## Resumen de cambios en `FIX-TS-01`
+## Cambios realizados en `PLAN-01`
 
-1. `src/app/demo/admin/revision/page.tsx` (L155): se tipó el retorno de `groupedKeys.map` como `Omit<ReviewRow, "status" | "observation"> | null`, evitando el ensanchamiento de `level` a `string` y preservando `"Secundaria" | "Preparatoria"`.
-2. `src/components/ui/Button.tsx` (L40): se reemplazó `if ("href" in props && props.href)` por `if (props.href !== undefined)`, estrechando limpiamente la unión discriminada `ButtonProps` entre `<Link>` y `<button>` sin usar `any` ni `@ts-ignore`.
+1. **Nuevo `docs/14-contrato-funcional-y-excel.md`:** alcance estricto en 5 pasos; diagnóstico `src/` vs. contrato (5 divergencias estructurales/de fixtures identificadas); 16 entidades canónicas e invariantes (`TeacherAssignment` XOR, `EnglishLevelEnrollment` único por ciclo y mismo nivel educativo, `GradeEntry` único por `ciclo+trimestre+alumno+materia`, `officialGroupId` inmutable desde `Student`); reglas `V01`–`V32`; máquina de estados en 3 niveles; precondiciones bloqueantes y contratos autónomos `.xlsx` (`ActaPayload` y `BoletaPayload`, sin vínculos externos `[1]BD`/`[2]BD`); separación entre reglas cerradas y 8 decisiones de negocio/formato pendientes.
+2. **Nuevo `docs/15-roadmap-implementacion-real.md`:** estrategia **Vertical Slice E2E** con datos 100 % ficticios; 5 etapas técnicas (1. Datos y persistencia, 2. Autenticación y captura real, 3. Revisión administrativa conectada, 4. Generación real de Excel, 5. Pruebas, seguridad y entrega) con paquetes `DOM-01` a `PORT-01`, dependencias, criterios verificables, pruebas positivas/negativas, riesgos y evidencia de portafolio; matriz de 5 decisiones técnicas (`DT-01` a `DT-05`) pendientes de aprobación.
+3. **Actualizaciones mínimas de enlace/estado:** `docs/13-reglas-confirmadas-y-mapa-excel.md` (`+1/-1`), `docs/08-roadmap.md` (`+5/-11`, preservando fases históricas 1–17) y `README.md` (`+6/-1`), además de `.agents/state/{STATUS,BACKLOG,DECISIONS,HANDOFF}.md`.
 
-## Evidencia exacta de QA (reproducida independientemente por el Orquestador)
+## Evidencia de QA independiente (Orquestador)
 
-| Verificación | Comando o acción | Resultado observado | Estado |
+| Verificación | Comando / inspección | Resultado observado | Estado |
 |---|---|---|---|
-| Alcance del diff en `src/` | `git status --short --branch`; `git diff -- src/` | Solo `revision/page.tsx` y `Button.tsx` (`2 insertions(+), 2 deletions(-)`) | PASS |
-| Llamadores de `Button` | Inspección de `href=` e imports en `src/**` | 9 archivos importadores; todos los `href` son rutas literales no vacías | PASS |
+| Aislamiento de alcance | `git status --short --branch`; `git diff --name-status HEAD` | `0` cambios en `src/**`, `package*.json`, `.gitignore`, `AGENTS.md` y `docs/01`–`07`, `09`–`12` | PASS |
+| Privacidad y cero PII | Inspección completa de `docs/14`, `docs/15` y diffs; cero acceso a `excel_ejemplo/**` | Exclusivamente datos y ejemplos sintéticos; cero referencias privadas | PASS |
+| Coherencia contractual | Contraste cruzado con `docs/03`, `05`, `07`, `12`, `13` y `src/` | Reglas confirmadas preservadas; discrepancias aisladas como decisiones pendientes | PASS |
 | ESLint | `npm run lint` | `exit 0` (0 errores, 0 warnings) | PASS |
-| TypeScript (pre y post-build) | `npx tsc --noEmit` | `exit 0` (0 errores) | PASS |
-| Build producción | `npm run build` | `exit 0` (Turbopack `6.2s`, TS `7.6s`, `10/10` páginas estáticas generadas) | PASS |
-| Validación interactiva / manual | Navegador (`npm run dev`) + revisión humana | No ejecutada en este paquete | PENDIENTE_VALIDACION_MANUAL |
+| TypeScript | `npx tsc --noEmit` | `exit 0` (0 errores) | PASS |
+| Revisión humana | Aprobación de contrato, stack y reglas abiertas con Usuario + ChatGPT | Pendiente antes de iniciar Fase 2 | PENDIENTE_VALIDACION_MANUAL |
 
-## Problemas y riesgos pendientes
+## Decisiones pendientes para desbloquear Fase 2
 
-- **Vulnerabilidades heredadas:** `17` vulnerabilidades reportadas por `npm audit` durante `npm ci` (`1 critical, 8 high, 8 moderate`), pendientes de decisión de actualización.
-- **Sin suite de tests automatizados:** `0` archivos de test y sin runner configurado en `package.json`.
-- **Brecha funcional del MVP:** Validaciones y estados en `src/data/grades.ts` siguen siendo fixtures en memoria; decisiones de BD, auth, despliegue y librería Excel continúan abiertas en `DECISIONS.md`.
+- **Técnicas (`docs/15` §4):** `DT-01` (BD + ORM, p. ej. SQLite vs. PostgreSQL + Prisma/Drizzle), `DT-02` (sesión `HttpOnly` propia vs. Auth.js), `DT-03` (librería `.xlsx` en Node.js como `exceljs`), `DT-04` (Vitest + Playwright), `DT-05` (momento de remediación de `npm audit`).
+- **De negocio/Excel (`docs/14` §6.2):** `#1` topes por criterio y decimales en secundaria (`1–10`); `#2` redondeo y fórmula de `Calificación ordinaria`; `#3` umbral `scale_warning` vs. mínimo aprobatorio por nivel; `#4` docente firmante en Acta consolidada de Inglés; `#5` boletas parciales por trimestre; `#6` `Reporte de conducta` y obligatoriedad de `CURP`; `#7` persistencia de `draft` y edición directa en excepciones; `#8` diseño e impresión final de plantillas `.xlsx`.
 
 ## Primera acción concreta de continuación
 
-Con Usuario + ChatGPT: validar manualmente/aceptar `FIX-TS-01`, decidir el commit humano en `chore/orquestador-antigravity-v1` (gobernanza + `FIX-TS-01`) y definir el alcance de `PLAN-01` (auditoría de brecha requisitos vs. MVP y diseño de fases/stack) antes de cualquier implementación funcional.
+Con Usuario + ChatGPT: revisar y aprobar `docs/14` y `docs/15`, realizar el commit humano en `docs/plan-real-01`, resolver al menos `DT-01`, `DT-04` y las confirmaciones `#1` y `#3` (o autorizar su parametrización explícita) y abrir Fase 2 en una rama de implementación para ejecutar el primer bloque recomendado: **`DOM-01` + `DB-01`**.
 
-**No compartir en otros chats secretos, claves, PII ni datos reales.**
+**No compartir en otros chats secretos, claves, PII ni archivos `.xlsx` reales.**

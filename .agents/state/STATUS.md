@@ -1,22 +1,27 @@
 # EduGrade Flow — Estado verificado de trabajo
 
-> Registro actualizado el `2026-11-24` tras completar y verificar independientemente `FIX-TS-01` (Node `v24.14.0`, npm `11.9.0`, Next.js `16.2.9`).
+> Registro actualizado el `2026-11-24` tras completar y verificar independientemente `PLAN-01` (Fase 1).
 
-- **Fase actual:** Baseline técnico saneado (`FIX-TS-01`: `GATE_TECNICO_APROBADO` / `PENDIENTE_VALIDACION_MANUAL`). En espera de aprobación del usuario y definición del siguiente paquete.
-- **Baseline Git verificado:** Rama `chore/orquestador-antigravity-v1` @ `95d7c6e` (`new readme`). Árbol actual: `M AGENTS.md`, `M src/app/demo/admin/revision/page.tsx`, `M src/components/ui/Button.tsx`, `?? .agents/` (sin commits nuevos; control Git humano).
+- **Fase actual:** Fase 1 completada técnicamente (`PLAN-01`: `GATE_TECNICO_APROBADO` / `PENDIENTE_VALIDACION_MANUAL`). En espera de revisión y aprobación de Usuario + ChatGPT sobre decisiones técnicas (`DT-01` a `DT-05`), confirmaciones de negocio/Excel (`#1` a `#8`) y autorización formal de Fase 2.
+- **Baseline Git verificado:** Rama `docs/plan-real-01` @ `e1b8f79` (`Merge pull request #1 from ang553/chore/orquestador-antigravity-v1`, con Fase 0 + `33840a4` integrados en `main`).
+- **Árbol de trabajo actual (sin commits nuevos; control Git humano):**
+  - Nuevos: `docs/14-contrato-funcional-y-excel.md`, `docs/15-roadmap-implementacion-real.md`.
+  - Modificados documentales: `README.md`, `docs/08-roadmap.md`, `docs/13-reglas-confirmadas-y-mapa-excel.md`.
+  - Estado del orquestador: `.agents/state/STATUS.md`, `.agents/state/BACKLOG.md`, `.agents/state/DECISIONS.md`, `.agents/state/HANDOFF.md`.
+  - Restricción verificada: `0` cambios en `src/**`, `package*.json`, `.gitignore`, `AGENTS.md`, `CLAUDE.md` y documentos históricos `docs/01`–`07`, `09`–`12`; `0` lecturas o usos de `excel_ejemplo/**`.
 - **Capacidades VALIDADAS:**
-  - **Orquestación de 2 roles con lectura y escritura (`SET-01` / `PILOT-01` / `FIX-TS-01`):** Delegación real mediante `invoke_subagent` a `edugrade-implementer` (lectura en `1ee643a5-f630-4254-8afe-a96f49f10310` y escritura acotada en `fc92b683-3fc8-4fdc-aeec-f88d63d4ea7e`) + revisión adversarial independiente de diff y reproducción de comandos por el Orquestador.
-  - **Saneamiento técnico `FIX-TS-01` (`GATE_TECNICO_APROBADO`):**
-    - Diff exacto en `src/`: `2 files changed, 2 insertions(+), 2 deletions(-)` exclusivamente en `src/app/demo/admin/revision/page.tsx` y `src/components/ui/Button.tsx` (sin `any` ni `@ts-ignore`).
-    - Reproducidos independientemente por el Orquestador: `npm run lint` (`exit 0`), `npx tsc --noEmit` pre y post-build (`exit 0`), y `npm run build` (`exit 0`, `10/10` rutas estáticas generadas).
-- **Capacidades NO probadas todavía:**
-  - Validación manual / interactiva en navegador (`npm run dev`).
-  - Pruebas automatizadas unitarias o E2E (`0` archivos de test en el repositorio y sin runner en `package.json`).
-  - Persistencia real en BD, autenticación/autorización, flujo E2E Maestro → Secretaría y exportación real `.xlsx`.
-- **Último bloque completado técnicamente:** `FIX-TS-01` (`GATE_TECNICO_APROBADO` / `PENDIENTE_VALIDACION_MANUAL`). Ninguna nueva tarea funcional autorizada.
+  - **Fase 0 aprobada e integrada en `main` (`e1b8f79`):** gobernanza Antigravity V1 (`GOV-01`), saneamiento `FIX-TS-01` (`lint`, `tsc`, `build`), validación manual y consolidación inicial `docs/13`.
+  - **Fase 1 (`PLAN-01` — `GATE_TECNICO_APROBADO`):**
+    - Delegación acotada a `edugrade-implementer` (`449639db-1808-4892-b595-9065d547cab4`) + inspección adversarial línea por línea por el Orquestador.
+    - Contrato funcional consolidado y contratos autónomos `.xlsx` (`Acta` y `Boleta`) en `docs/14-contrato-funcional-y-excel.md`, incluyendo diagnóstico exacto de las 5 divergencias de `src/`.
+    - Roadmap técnico en 5 etapas y corte vertical E2E en `docs/15-roadmap-implementacion-real.md` con paquetes `DOM-01` a `PORT-01`.
+    - Chequeos reproducidos independientemente por el Orquestador: `npm run lint` (`exit 0`) y `npx tsc --noEmit` (`exit 0`).
+- **Capacidades NO implementadas todavía (reservadas para Fase 2+):**
+  - Motor puro de dominio y suite automatizada de pruebas (`0` archivos de test).
+  - Base de datos persistente, autenticación/autorización por rol, pantallas de configuración de Secretaría, conexión E2E Maestro ↔ Secretaría y exportación real `.xlsx`.
 
-## Problemas y riesgos pendientes
+## Problemas, brechas de código y riesgos pendientes
 
-- **Seguridad de dependencias:** `npm ci` reportó `17` vulnerabilidades en `npm audit` (`1 critical, 8 high, 8 moderate`); no se tocó `package*.json` por restricción de alcance.
-- **Cero cobertura de pruebas y brecha MVP vs. dominio:** `src/data/grades.ts` sigue siendo un arreglo estático de fixtures sintéticos sin lógica validadora real (`V30`/`V13` hardcodeadas; divergencias de vocabulario de estados y suma `V08` vs. promedios en secundaria).
-- **Control Git y privacidad:** Repositorio público; cero PII/secretos; cambios de gobernanza y `FIX-TS-01` pendientes de revisión y commit humano.
+- **Divergencias heredadas en `src/` documentadas para corregir en Fase 2:** `Teacher` sin `TeacherAssignment` relacional; `english_level_b` mezclando secundaria y preparatoria en fixtures; `grades.ts` promediando criterios en secundaria frente a suma `V08`; `/demo/maestro/captura` fijada a `1A Preparatoria` con truncado silencioso a `100`; `/demo/admin/documentos` agrupando por grupo en lugar de Acta por `grupo + materia + trimestre` y Boleta por `alumno`.
+- **Decisiones pendientes antes de Fase 2:** stack técnico (`DT-01` BD/ORM, `DT-02` Auth, `DT-03` librería `.xlsx`, `DT-04` test runner, `DT-05` remediación `npm audit`) y confirmaciones académicas/Excel (`#1` a `#8` en `docs/14` §6.2).
+- **Seguridad e higiene Git:** `17` vulnerabilidades heredadas en `npm audit` pendientes de `DT-05`; `.gitignore` protege `*.xlsx` (no tocar ni versionar archivos privados de `excel_ejemplo/`).

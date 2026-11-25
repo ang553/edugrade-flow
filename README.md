@@ -176,7 +176,10 @@ edugrade-flow/
 │   ├── 09-caso-estudio.md
 │   ├── 10-diseno-ui.md
 │   ├── 11-design-system.md
-│   └── 12-ai-ui-rules.md
+│   ├── 12-ai-ui-rules.md
+│   ├── 13-reglas-confirmadas-y-mapa-excel.md
+│   ├── 14-contrato-funcional-y-excel.md
+│   └── 15-roadmap-implementacion-real.md
 │
 ├── screenshots/
 │   ├── demo/
@@ -235,6 +238,8 @@ Landing
 ```
 
 La aplicación todavía no implementa backend, autenticación real, base de datos ni generación real de archivos Excel. Es una demo funcional de interfaz y flujo de negocio.
+
+Actualmente el repositorio cuenta con el **MVP visual simulado validado técnicamente (Fase 0)** y con el **contrato funcional, contratos Excel y roadmap técnico consolidados (Fase 1)** en [`docs/14-contrato-funcional-y-excel.md`](./docs/14-contrato-funcional-y-excel.md) y [`docs/15-roadmap-implementacion-real.md`](./docs/15-roadmap-implementacion-real.md), previos a iniciar la implementación con persistencia real.
 
 ---
 
