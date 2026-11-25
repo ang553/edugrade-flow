@@ -1,27 +1,25 @@
 # EduGrade Flow — Estado verificado de trabajo
 
-> Registro actualizado el `2026-11-24` tras completar y verificar independientemente `PLAN-01` (Fase 1).
+> Registro actualizado el `2026-11-24` tras completar y verificar independientemente **Fase 2 / Bloque 1** (`DOM-01` + `DB-01`).
 
-- **Fase actual:** Fase 1 completada técnicamente (`PLAN-01`: `GATE_TECNICO_APROBADO` / `PENDIENTE_VALIDACION_MANUAL`). En espera de revisión y aprobación de Usuario + ChatGPT sobre decisiones técnicas (`DT-01` a `DT-05`), confirmaciones de negocio/Excel (`#1` a `#8`) y autorización formal de Fase 2.
-- **Baseline Git verificado:** Rama `docs/plan-real-01` @ `e1b8f79` (`Merge pull request #1 from ang553/chore/orquestador-antigravity-v1`, con Fase 0 + `33840a4` integrados en `main`).
+- **Fase actual:** Fase 2 / Bloque 1 completado técnicamente (`DOM-01` y `DB-01`: `VALIDADO_INTEGRACION_REAL` / `GATE_TECNICO_APROBADO` / `PENDIENTE_VALIDACION_MANUAL`). En espera de revisión humana, commit en `feat/fase2-datos-persistencia` y autorización del siguiente bloque (`CFG-01` o Etapa 2).
+- **Baseline Git verificado:** Rama `feat/fase2-datos-persistencia` @ `510d850` (`docs: define functional contract and implementation roadmap`).
 - **Árbol de trabajo actual (sin commits nuevos; control Git humano):**
-  - Nuevos: `docs/14-contrato-funcional-y-excel.md`, `docs/15-roadmap-implementacion-real.md`.
-  - Modificados documentales: `README.md`, `docs/08-roadmap.md`, `docs/13-reglas-confirmadas-y-mapa-excel.md`.
-  - Estado del orquestador: `.agents/state/STATUS.md`, `.agents/state/BACKLOG.md`, `.agents/state/DECISIONS.md`, `.agents/state/HANDOFF.md`.
-  - Restricción verificada: `0` cambios en `src/**`, `package*.json`, `.gitignore`, `AGENTS.md`, `CLAUDE.md` y documentos históricos `docs/01`–`07`, `09`–`12`; `0` lecturas o usos de `excel_ejemplo/**`.
+  - Modificados: `.gitignore`, `package.json`, `package-lock.json` y `.agents/state/{STATUS,BACKLOG,DECISIONS,HANDOFF}.md`.
+  - Nuevos (`DOM-01`): `vitest.config.mts`, `src/domain/academic/{types,scales,calculations,validations,capture-windows,uniqueness,index}.ts`, `src/domain/academic/__tests__/academic-engine.test.ts`.
+  - Nuevos (`DB-01`): `drizzle.config.ts`, `drizzle/0000_initial_schema.sql`, `drizzle/0001_academic_integrity_triggers.sql`, `drizzle/meta/{0000_snapshot.json,0001_snapshot.json,_journal.json}`, `src/db/{schema,relations,client,migrate,operations,seed,index}.ts`, `src/db/__tests__/persistence.test.ts`.
+  - Restricciones verificadas: `0` cambios en frontend existente (`src/app/**`, `src/components/**`, `src/data/**`, `src/types/academic.ts`), `AGENTS.md`, `CLAUDE.md` y `docs/**`; `0` archivos `.db` versionados; `0` lecturas o usos de `excel_ejemplo/**` o `data/private/**`.
 - **Capacidades VALIDADAS:**
-  - **Fase 0 aprobada e integrada en `main` (`e1b8f79`):** gobernanza Antigravity V1 (`GOV-01`), saneamiento `FIX-TS-01` (`lint`, `tsc`, `build`), validación manual y consolidación inicial `docs/13`.
-  - **Fase 1 (`PLAN-01` — `GATE_TECNICO_APROBADO`):**
-    - Delegación acotada a `edugrade-implementer` (`449639db-1808-4892-b595-9065d547cab4`) + inspección adversarial línea por línea por el Orquestador.
-    - Contrato funcional consolidado y contratos autónomos `.xlsx` (`Acta` y `Boleta`) en `docs/14-contrato-funcional-y-excel.md`, incluyendo diagnóstico exacto de las 5 divergencias de `src/`.
-    - Roadmap técnico en 5 etapas y corte vertical E2E en `docs/15-roadmap-implementacion-real.md` con paquetes `DOM-01` a `PORT-01`.
-    - Chequeos reproducidos independientemente por el Orquestador: `npm run lint` (`exit 0`) y `npx tsc --noEmit` (`exit 0`).
-- **Capacidades NO implementadas todavía (reservadas para Fase 2+):**
-  - Motor puro de dominio y suite automatizada de pruebas (`0` archivos de test).
-  - Base de datos persistente, autenticación/autorización por rol, pantallas de configuración de Secretaría, conexión E2E Maestro ↔ Secretaría y exportación real `.xlsx`.
+  - **Fase 0 y Fase 1 integradas en Git (`e1b8f79`, `510d850`):** gobernanza Antigravity V1, saneamiento TypeScript, contrato funcional/Excel (`docs/14`) y roadmap técnico (`docs/15`).
+  - **`DOM-01` (`VALIDADO_INTEGRACION_REAL` / `GATE_TECNICO_APROBADO`):** motor puro de dominio con cálculo exacto `V08`/`V09` (limpieza IEEE-754 sin sumar `absences`), validación de escalas `secundaria` (`1–10`) y `preparatoria` (`0–100`) con parámetros configurables (`decimalsAllowed`, `suspiciousLowThreshold`, `maxCriterionScores`, `roundingStrategy`), severidades `error`/`warning`/`info`, banners `V32`, evaluación de ventanas `V01`–`V03`/`V21`/`V28`/`V29`, detección de duplicados `V13`/`V14` e invariantes de Inglés `V15` y asignaciones XOR (`21/21` tests unitarios en Vitest).
+  - **`DB-01` (`VALIDADO_INTEGRACION_REAL` / `GATE_TECNICO_APROBADO`):** persistencia real SQLite (`@libsql/client` + `drizzle-orm`) con `14` tablas canónicas, `FOREIGN KEY ... ON DELETE restrict` (`PRAGMA foreign_keys = ON`), constraints `CHECK`/`UNIQUE` (incluyendo `UNIQUE(cycle_id, term_id, student_id, subject_id)` e índices parciales activos), `6` triggers SQLite `BEFORE INSERT/UPDATE` inter-tabla, seed 100 % ficticio e idempotente sin las divergencias heredadas de `src/data/`, persistencia comprobada tras cerrar y reabrir conexión a disco y protección `.gitignore` verificada con `git check-ignore` (`6/6` suites de persistencia en Vitest).
+  - **Gates independientes reproducidos por el Orquestador:** `npm run lint` (`exit 0`), `npx tsc --noEmit` (`exit 0`), `npm test` (`27/27 PASS`, `exit 0`) y `npm run build` (`Next.js 16.2.9` Turbopack, `10/10` rutas, `exit 0`).
+- **Capacidades pendientes para bloques siguientes:**
+  - Entidades diferidas para sus respectivos bloques: `AuditException` (`REV-02`) y `GeneratedDocument` (`XLSX-01`/`XLSX-02`).
+  - Conexión de pantallas existentes a SQLite (`CFG-01`, `CAP-01`, `CAP-02`, `REV-01`, `REV-02`), autenticación real por rol (`AUTH-01`) y exportación real `.xlsx` (`XLSX-01`, `XLSX-02`).
 
-## Problemas, brechas de código y riesgos pendientes
+## Problemas heredados y decisiones abiertas
 
-- **Divergencias heredadas en `src/` documentadas para corregir en Fase 2:** `Teacher` sin `TeacherAssignment` relacional; `english_level_b` mezclando secundaria y preparatoria en fixtures; `grades.ts` promediando criterios en secundaria frente a suma `V08`; `/demo/maestro/captura` fijada a `1A Preparatoria` con truncado silencioso a `100`; `/demo/admin/documentos` agrupando por grupo en lugar de Acta por `grupo + materia + trimestre` y Boleta por `alumno`.
-- **Decisiones pendientes antes de Fase 2:** stack técnico (`DT-01` BD/ORM, `DT-02` Auth, `DT-03` librería `.xlsx`, `DT-04` test runner, `DT-05` remediación `npm audit`) y confirmaciones académicas/Excel (`#1` a `#8` en `docs/14` §6.2).
-- **Seguridad e higiene Git:** `17` vulnerabilidades heredadas en `npm audit` pendientes de `DT-05`; `.gitignore` protege `*.xlsx` (no tocar ni versionar archivos privados de `excel_ejemplo/`).
+- **Frontend demo desconectado por restricción de alcance:** `/demo/**` continúa leyendo `src/data/*.ts` en memoria hasta ejecutar los paquetes de conexión (`CFG-01` / Etapa 2).
+- **Seguridad `npm audit` (pendiente de `DT-05` / `SEC-01`):** `drizzle-orm` y `@libsql/client` introdujeron `0` vulnerabilidades de producción (`npm audit --omit=dev` muestra únicamente las `4` heredadas de `sharp`/Next.js); el total con `devDependencies` es `18` (`17` heredadas + `1` moderada transitiva de desarrollo en `drizzle-kit`/`@esbuild-kit`).
+- **Decisiones pendientes:** técnicas `DT-02` (Auth), `DT-03` (librería `.xlsx`), `DT-04-E2E`, `DT-05` (`npm audit`), y confirmaciones académicas/Excel `#1` a `#8` (`docs/14` §6.2).

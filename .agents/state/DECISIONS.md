@@ -5,25 +5,26 @@ Registra **solo decisiones aprobadas**, con fecha, motivo y alcance. No converti
 | ID | Decisión | Aprobación / evidencia | Estado |
 |---|---|---|---|
 | GOV-01 | Gobernanza Antigravity V1 de dos roles (`edugrade-orchestrator` + `edugrade-implementer`), QA adversarial independiente y control Git humano, inspirada en TrackFlow V2.1 sin copiar contratos privados | Integrada en `main` mediante commit `02223f8` y PR #1 (`e1b8f79`); validada en Fase 0 | APROBADA |
-| SCOPE-01 | Alcance estricto en 5 pasos (configuración académica, captura docente, cálculo/validación/guardado, revisión/corrección/validación administrativa y exportación `.xlsx` de Acta y Boleta), sin módulos escolares ajenos y con 100 % datos ficticios en repo público | Consolidado en `docs/13-reglas-confirmadas-y-mapa-excel.md` (`33840a4` en `main`) e instrucción explícita de Fase 1 | APROBADA |
+| SCOPE-01 | Alcance estricto en 5 pasos (configuración académica, captura docente, cálculo/validación/guardado, revisión/corrección/validación administrativa y exportación `.xlsx` de Acta y Boleta), sin módulos escolares ajenos y con 100 % datos ficticios en repo público | Consolidado en `docs/13-reglas-confirmadas-y-mapa-excel.md` (`33840a4`) y `docs/14-contrato-funcional-y-excel.md` (`510d850`) | APROBADA |
+| DT-01 | Persistencia local en **SQLite** con **Drizzle ORM** (`drizzle-orm` + `@libsql/client` + `drizzle-kit`), migraciones SQL reproducibles y protección en `.gitignore` | Autorizada explícitamente para Fase 2 / Bloque 1 (`2026-11-24`) en rama `feat/fase2-datos-persistencia` | APROBADA |
+| DT-04-UNIT | Runner de pruebas unitarias y de persistencia: **Vitest** (`^4.1.12`, compatible con Node 24 y `@types/node@^20`) | Autorizada explícitamente para Fase 2 / Bloque 1 (`2026-11-24`); la herramienta E2E (p. ej. Playwright) permanece pendiente | APROBADA (ALCANCE UNIT/DB) |
 
-## Decisiones técnicas pendientes (requieren aprobación de Usuario + ChatGPT antes de Fase 2)
+## Decisiones técnicas pendientes (requieren aprobación de Usuario + ChatGPT antes de sus bloques)
 
-Detalle completo y opciones evaluadas en `docs/15-roadmap-implementacion-real.md` (§4):
+Detalle de opciones en `docs/15-roadmap-implementacion-real.md` (§4):
 
-- **`DT-01`:** Base de datos y ORM / capa de acceso a datos (p. ej. SQLite local vs. PostgreSQL + Prisma/Drizzle).
-- **`DT-02`:** Método de autenticación y sesiones por rol (`admin` / `teacher`).
-- **`DT-03`:** Librería de generación de archivos `.xlsx` en servidor sin vínculos externos.
-- **`DT-04`:** Runner de pruebas unitarias/integración y E2E (p. ej. Vitest + Playwright).
+- **`DT-02`:** Método de autenticación y sesiones por rol (`admin` / `teacher`) — bloqueante antes de `AUTH-01` (Etapa 2).
+- **`DT-03`:** Librería de generación de archivos `.xlsx` en servidor sin vínculos externos — bloqueante antes de `XLSX-01` (Etapa 4).
+- **`DT-04-E2E`:** Selección de herramienta de pruebas E2E en navegador (p. ej. Playwright) — bloqueante antes de `QA-01` (Etapa 5).
 - **`DT-05`:** Estrategia y momento de remediación de vulnerabilidades heredadas en `npm audit`.
 
 ## Confirmaciones de negocio y formato pendientes
 
-Detalle completo en `docs/14-contrato-funcional-y-excel.md` (§6.2):
+Detalle completo en `docs/14-contrato-funcional-y-excel.md` (§6.2). En `DOM-01`/`DB-01` se aislaron como parámetros configurables sin inventar reglas definitivas:
 
-1. Tope de puntos por criterio y uso de decimales en Secundaria (`1–10`) bajo suma `V08`.
-2. Reglas exactas de redondeo, decimales y fórmula de `Calificación ordinaria` en Acta y Boleta.
-3. Separación entre umbral de advertencia `scale_warning` en Preparatoria (`<= 10` vs. `< 60`) y umbral mínimo aprobatorio por nivel (`70` en boleta de referencia vs. secundaria/preparatoria).
+1. Tope de puntos por criterio y uso de decimales en Secundaria (`1–10`) bajo suma `V08` (parametrizado vía `decimalsAllowed` y `maxCriterionScores`).
+2. Reglas exactas de redondeo, decimales y fórmula de `Calificación ordinaria` en Acta y Boleta (parametrizado vía `roundingStrategy` opcional).
+3. Separación entre umbral de advertencia `scale_warning` en Preparatoria (`suspiciousLowThreshold` configurable en `GradeScale`) y umbral mínimo aprobatorio por nivel.
 4. Docente titular/firmante en el encabezado del Acta de Inglés cuando los alumnos del grupo oficial cursan distintos niveles con diferentes maestros.
 5. Emisión de Boletas parciales en trimestres intermedios (`I` y `II` Trimestre) con trimestres futuros vacíos vs. solo al cierre anual.
 6. Origen/captura de `Reporte de conducta` y obligatoriedad de `CURP` en Boleta (sin crear módulo disciplinario aparte).

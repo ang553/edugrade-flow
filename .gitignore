@@ -45,3 +45,12 @@ next-env.d.ts
 *.xls
 data/private/
 screenshots/private/
+
+# Local SQLite databases
+*.db
+*.db-shm
+*.db-wal
+*.db-journal
+*.sqlite
+*.sqlite3
+data/local/
