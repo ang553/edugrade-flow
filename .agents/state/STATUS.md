@@ -1,25 +1,23 @@
 # EduGrade Flow — Estado verificado de trabajo
 
-> Registro actualizado el `2026-11-24` tras completar y verificar independientemente **Fase 2 / Bloque 1** (`DOM-01` + `DB-01`).
+> Registro actualizado el `2026-11-24` tras completar y verificar independientemente **`CFG-01`** sobre el baseline `10f341c`.
 
-- **Fase actual:** Fase 2 / Bloque 1 completado técnicamente (`DOM-01` y `DB-01`: `VALIDADO_INTEGRACION_REAL` / `GATE_TECNICO_APROBADO` / `PENDIENTE_VALIDACION_MANUAL`). En espera de revisión humana, commit en `feat/fase2-datos-persistencia` y autorización del siguiente bloque (`CFG-01` o Etapa 2).
-- **Baseline Git verificado:** Rama `feat/fase2-datos-persistencia` @ `510d850` (`docs: define functional contract and implementation roadmap`).
-- **Árbol de trabajo actual (sin commits nuevos; control Git humano):**
-  - Modificados: `.gitignore`, `package.json`, `package-lock.json` y `.agents/state/{STATUS,BACKLOG,DECISIONS,HANDOFF}.md`.
-  - Nuevos (`DOM-01`): `vitest.config.mts`, `src/domain/academic/{types,scales,calculations,validations,capture-windows,uniqueness,index}.ts`, `src/domain/academic/__tests__/academic-engine.test.ts`.
-  - Nuevos (`DB-01`): `drizzle.config.ts`, `drizzle/0000_initial_schema.sql`, `drizzle/0001_academic_integrity_triggers.sql`, `drizzle/meta/{0000_snapshot.json,0001_snapshot.json,_journal.json}`, `src/db/{schema,relations,client,migrate,operations,seed,index}.ts`, `src/db/__tests__/persistence.test.ts`.
-  - Restricciones verificadas: `0` cambios en frontend existente (`src/app/**`, `src/components/**`, `src/data/**`, `src/types/academic.ts`), `AGENTS.md`, `CLAUDE.md` y `docs/**`; `0` archivos `.db` versionados; `0` lecturas o usos de `excel_ejemplo/**` o `data/private/**`.
+- **Fase actual:** Etapa 1 completada técnicamente (`DOM-01` y `DB-01` integrados en `10f341c`; `CFG-01` en `VALIDADO_INTEGRACION_REAL` / `GATE_TECNICO_APROBADO` / `PENDIENTE_VALIDACION_MANUAL`). En espera de validación visual humana en `/demo/admin`, commit en `feat/fase2-datos-persistencia` y autorización de Etapa 2 (`AUTH-01` + `CAP-01`).
+- **Baseline Git verificado:** Rama `feat/fase2-datos-persistencia` @ `10f341c` (`feat: implement academic domain and SQLite persistence`).
+- **Árbol de trabajo actual (`CFG-01`, sin commits nuevos; control Git humano):**
+  - Modificados: `package.json` (solo script `"db:init": "tsx src/db/init-local.ts"`, cero dependencias añadidas), `src/db/index.ts`, `src/app/demo/admin/page.tsx` y `.agents/state/{STATUS,BACKLOG,HANDOFF}.md`.
+  - Nuevos: `src/db/admin-dashboard.ts`, `src/db/init-local.ts`, `src/db/__tests__/admin-dashboard.test.ts`.
+  - Restricciones verificadas: `0` cambios en `package-lock.json`, `src/app/demo/maestro/**`, `src/app/demo/admin/revision/**`, `src/app/demo/admin/documentos/**`, `src/components/**`, `src/data/**`, `src/types/academic.ts`, `src/domain/**` y `drizzle/**`; `0` endpoints de escritura; `0` archivos `.db` versionados; `0` acceso a `excel_ejemplo/**` o `data/private/**`.
 - **Capacidades VALIDADAS:**
-  - **Fase 0 y Fase 1 integradas en Git (`e1b8f79`, `510d850`):** gobernanza Antigravity V1, saneamiento TypeScript, contrato funcional/Excel (`docs/14`) y roadmap técnico (`docs/15`).
-  - **`DOM-01` (`VALIDADO_INTEGRACION_REAL` / `GATE_TECNICO_APROBADO`):** motor puro de dominio con cálculo exacto `V08`/`V09` (limpieza IEEE-754 sin sumar `absences`), validación de escalas `secundaria` (`1–10`) y `preparatoria` (`0–100`) con parámetros configurables (`decimalsAllowed`, `suspiciousLowThreshold`, `maxCriterionScores`, `roundingStrategy`), severidades `error`/`warning`/`info`, banners `V32`, evaluación de ventanas `V01`–`V03`/`V21`/`V28`/`V29`, detección de duplicados `V13`/`V14` e invariantes de Inglés `V15` y asignaciones XOR (`21/21` tests unitarios en Vitest).
-  - **`DB-01` (`VALIDADO_INTEGRACION_REAL` / `GATE_TECNICO_APROBADO`):** persistencia real SQLite (`@libsql/client` + `drizzle-orm`) con `14` tablas canónicas, `FOREIGN KEY ... ON DELETE restrict` (`PRAGMA foreign_keys = ON`), constraints `CHECK`/`UNIQUE` (incluyendo `UNIQUE(cycle_id, term_id, student_id, subject_id)` e índices parciales activos), `6` triggers SQLite `BEFORE INSERT/UPDATE` inter-tabla, seed 100 % ficticio e idempotente sin las divergencias heredadas de `src/data/`, persistencia comprobada tras cerrar y reabrir conexión a disco y protección `.gitignore` verificada con `git check-ignore` (`6/6` suites de persistencia en Vitest).
-  - **Gates independientes reproducidos por el Orquestador:** `npm run lint` (`exit 0`), `npx tsc --noEmit` (`exit 0`), `npm test` (`27/27 PASS`, `exit 0`) y `npm run build` (`Next.js 16.2.9` Turbopack, `10/10` rutas, `exit 0`).
-- **Capacidades pendientes para bloques siguientes:**
-  - Entidades diferidas para sus respectivos bloques: `AuditException` (`REV-02`) y `GeneratedDocument` (`XLSX-01`/`XLSX-02`).
-  - Conexión de pantallas existentes a SQLite (`CFG-01`, `CAP-01`, `CAP-02`, `REV-01`, `REV-02`), autenticación real por rol (`AUTH-01`) y exportación real `.xlsx` (`XLSX-01`, `XLSX-02`).
+  - **`DOM-01` + `DB-01` (`10f341c`):** motor académico puro (`21` tests) y persistencia SQLite + Drizzle con `14` tablas, triggers inter-tabla y seed 100 % ficticio (`6` suites).
+  - **`CFG-01` (`VALIDADO_INTEGRACION_REAL` / `GATE_TECNICO_APROBADO`):**
+    - Consulta de servidor estrictamente de solo lectura (`getAdminDashboardData`) que detecta base no inicializada (`missing_file`, `missing_migrations`, `empty_catalog`) **sin crear carpetas ni insertar datos durante el renderizado**.
+    - `/demo/admin` conectado en tiempo real a SQLite mediante `await connection()` de Next.js 16 (`ƒ Dynamic`), leyendo ciclo, trimestres, ventanas por nivel (`Bloqueada`, `Activa`, `Cerrada`), grupos, alumnos, maestros, materias, asignaciones docentes, entregas y avance real, e identificando explícitamente las pantallas destino que continúan en modo demostración.
+    - Script CLI autónomo e idempotente `npm run db:init` (`src/db/init-local.ts`) para inicializar `data/local/edugrade.db` fuera de Git.
+    - Gates reproducidos independientemente por el Orquestador: `npm run lint` (`exit 0`), `npx tsc --noEmit` (`exit 0`), `npm test` (`31/31 PASS` en `3` archivos, `0` regresiones) y `npm run build` (`exit 0`, `/demo/admin` dinámico `ƒ`, demás rutas estáticas `○`).
 
-## Problemas heredados y decisiones abiertas
+## Secciones simuladas y decisiones pendientes
 
-- **Frontend demo desconectado por restricción de alcance:** `/demo/**` continúa leyendo `src/data/*.ts` en memoria hasta ejecutar los paquetes de conexión (`CFG-01` / Etapa 2).
-- **Seguridad `npm audit` (pendiente de `DT-05` / `SEC-01`):** `drizzle-orm` y `@libsql/client` introdujeron `0` vulnerabilidades de producción (`npm audit --omit=dev` muestra únicamente las `4` heredadas de `sharp`/Next.js); el total con `devDependencies` es `18` (`17` heredadas + `1` moderada transitiva de desarrollo en `drizzle-kit`/`@esbuild-kit`).
-- **Decisiones pendientes:** técnicas `DT-02` (Auth), `DT-03` (librería `.xlsx`), `DT-04-E2E`, `DT-05` (`npm audit`), y confirmaciones académicas/Excel `#1` a `#8` (`docs/14` §6.2).
+- **Pantallas aún en modo demostración (identificadas explícitamente en `/demo/admin`):** `/demo/maestro` y `/demo/maestro/captura` (pendiente `AUTH-01` + `CAP-01`/`CAP-02`), `/demo/admin/revision` (pendiente `REV-01`/`REV-02`) y `/demo/admin/documentos` (pendiente `XLSX-01`/`XLSX-02`).
+- **Escritura administrativa de ventanas/catálogos:** diferida hasta contar con autenticación y autorización en servidor (`AUTH-01` + `REV-01` / gestión administrativa protegida).
+- **Decisiones pendientes antes de Etapa 2:** `DT-02` (autenticación y sesiones `admin`/`teacher`) y confirmación de negocio `#7` (persistencia de `draft` parcial docente).
