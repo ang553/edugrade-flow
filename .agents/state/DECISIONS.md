@@ -7,13 +7,13 @@ Registra **solo decisiones aprobadas**, con fecha, motivo y alcance. No converti
 | GOV-01 | Gobernanza Antigravity V1 de dos roles (`edugrade-orchestrator` + `edugrade-implementer`), QA adversarial independiente y control Git humano, inspirada en TrackFlow V2.1 sin copiar contratos privados | Integrada en `main` mediante commit `02223f8` y PR #1 (`e1b8f79`); validada en Fase 0 | APROBADA |
 | SCOPE-01 | Alcance estricto en 5 pasos (configuración académica, captura docente, cálculo/validación/guardado, revisión/corrección/validación administrativa y exportación `.xlsx` de Acta y Boleta), sin módulos escolares ajenos y con 100 % datos ficticios en repo público | Consolidado en `docs/13-reglas-confirmadas-y-mapa-excel.md` (`33840a4`) y `docs/14-contrato-funcional-y-excel.md` (`510d850`) | APROBADA |
 | DT-01 | Persistencia local en **SQLite** con **Drizzle ORM** (`drizzle-orm` + `@libsql/client` + `drizzle-kit`), migraciones SQL reproducibles y protección en `.gitignore` | Autorizada explícitamente para Fase 2 / Bloque 1 (`2026-11-24`) en rama `feat/fase2-datos-persistencia` | APROBADA |
+| DT-02 | Autenticación real y gestión de sesiones por rol (`admin` / `teacher`) con **Better Auth** (`better-auth@^1.7.28`), adaptador Drizzle para SQLite (`usePlural: true` reutilizando `users`), credenciales `emailAndPassword` (`disableSignUp: true`), sesiones persistentes en SQLite sin `cookieCache` para revocación inmediata, plugin `admin` acotado y sincronización transaccional `1:1` entre `users` y `teachers` sin borrado en cascada de historial académico | Autorizada explícitamente por Usuario + ChatGPT para `AUTH-01` (`2026-11-25`) en rama `feat/fase2-datos-persistencia`; compatibilidad verificada con Next.js `16.2.9`, Node `24.14.0`, Drizzle `0.45.4` y `0` vulnerabilidades introducidas en `npm audit` | APROBADA |
 | DT-04-UNIT | Runner de pruebas unitarias y de persistencia: **Vitest** (`^4.1.12`, compatible con Node 24 y `@types/node@^20`) | Autorizada explícitamente para Fase 2 / Bloque 1 (`2026-11-24`); la herramienta E2E (p. ej. Playwright) permanece pendiente | APROBADA (ALCANCE UNIT/DB) |
 
 ## Decisiones técnicas pendientes (requieren aprobación de Usuario + ChatGPT antes de sus bloques)
 
 Detalle de opciones en `docs/15-roadmap-implementacion-real.md` (§4):
 
-- **`DT-02`:** Método de autenticación y sesiones por rol (`admin` / `teacher`) — bloqueante antes de `AUTH-01` (Etapa 2).
 - **`DT-03`:** Librería de generación de archivos `.xlsx` en servidor sin vínculos externos — bloqueante antes de `XLSX-01` (Etapa 4).
 - **`DT-04-E2E`:** Selección de herramienta de pruebas E2E en navegador (p. ej. Playwright) — bloqueante antes de `QA-01` (Etapa 5).
 - **`DT-05`:** Estrategia y momento de remediación de vulnerabilidades heredadas en `npm audit`.

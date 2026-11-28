@@ -1,5 +1,6 @@
 import { relations } from "drizzle-orm";
 import {
+  accounts,
   captureSubmissions,
   captureWindows,
   englishLevelEnrollments,
@@ -7,6 +8,7 @@ import {
   gradeEntries,
   officialGroups,
   schoolCycles,
+  sessions,
   students,
   subjects,
   teacherAssignments,
@@ -20,11 +22,27 @@ export const usersRelations = relations(users, ({ one, many }) => ({
     fields: [users.id],
     references: [teachers.userId],
   }),
+  sessions: many(sessions),
+  accounts: many(accounts),
   submittedSubmissions: many(captureSubmissions, {
     relationName: "submissionSubmittedBy",
   }),
   validatedSubmissions: many(captureSubmissions, {
     relationName: "submissionValidatedBy",
+  }),
+}));
+
+export const sessionsRelations = relations(sessions, ({ one }) => ({
+  user: one(users, {
+    fields: [sessions.userId],
+    references: [users.id],
+  }),
+}));
+
+export const accountsRelations = relations(accounts, ({ one }) => ({
+  user: one(users, {
+    fields: [accounts.userId],
+    references: [users.id],
   }),
 }));
 
