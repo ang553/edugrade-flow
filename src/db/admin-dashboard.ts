@@ -66,6 +66,11 @@ export type AdminDashboardCaptureRow = {
   submissionStatus: CaptureSubmissionStatus | "none";
 };
 
+export type AdminDashboardTermRow = AdminDashboardCaptureRow & {
+  windowStatus: CaptureWindowStatus;
+  windowStatusLabel: CaptureWindowSpanishLabel;
+};
+
 export type PersistedSubmissionSummaryItem = {
   id: string;
   groupLabel: string;
@@ -128,6 +133,7 @@ export type AdminDashboardReadyData = {
     duplicateGradeEntriesCount: number;
   };
   captureRows: AdminDashboardCaptureRow[];
+  allTermRows: AdminDashboardTermRow[];
   persistedSubmissionsSummary: PersistedSubmissionSummaryItem[];
 };
 
@@ -151,7 +157,9 @@ function mapWindowStatusToSpanish(
   return "Bloqueada";
 }
 
-function formatLevelDisplay(level: AcademicLevel): "Secundaria" | "Preparatoria" {
+function formatLevelDisplay(
+  level: AcademicLevel,
+): "Secundaria" | "Preparatoria" {
   return level === "secundaria" ? "Secundaria" : "Preparatoria";
 }
 
@@ -178,7 +186,7 @@ function mapSubmissionStatusDisplay(status: CaptureSubmissionStatus): {
 }
 
 /**
- * Consulta estrictamente de solo lectura desde SQLite para poblar /demo/admin.
+ * Consulta estrictamente de solo lectura desde SQLite para poblar /admin.
  * Jamás crea carpetas, archivos .db ni ejecuta migraciones o seeds durante el renderizado.
  */
 export async function getAdminDashboardData(
@@ -269,7 +277,8 @@ export async function getAdminDashboardData(
       };
     }
 
-    const activeCycle = allCycles.find((cycle) => cycle.isActive) ?? allCycles[0];
+    const activeCycle =
+      allCycles.find((cycle) => cycle.isActive) ?? allCycles[0];
 
     const [
       allTerms,
@@ -354,7 +363,8 @@ export async function getAdminDashboardData(
       "secundaria",
       "preparatoria",
     ];
-    const termNameLabel = referenceTermRecord?.name ?? "Sin trimestre configurado";
+    const termNameLabel =
+      referenceTermRecord?.name ?? "Sin trimestre configurado";
 
     const dashboardWindows: AdminDashboardWindowItem[] = orderedPathsForLevels(
       orderedLevels,
@@ -363,6 +373,10 @@ export async function getAdminDashboardData(
       activeCycle.name,
       referenceTermRecord?.id ?? null,
       termNameLabel,
+    );
+
+    const windowByLevel = new Map<AcademicLevel, AdminDashboardWindowItem>(
+      dashboardWindows.map((w) => [w.academicLevel, w]),
     );
 
     const activeWindowLevels = new Set<AcademicLevel>(
@@ -499,111 +513,156 @@ export async function getAdminDashboardData(
       };
     }
 
-    // Construir captureRows únicamente para asignaciones cuyos niveles tienen ventana activa
+    function compareCanonicalRowOrder(
+      a: {
+        academicLevel: AcademicLevel;
+        isEnglish: boolean;
+        group: string;
+        _sortOrder: number;
+      },
+      b: {
+        academicLevel: AcademicLevel;
+        isEnglish: boolean;
+        group: string;
+        _sortOrder: number;
+      },
+    ): number {
+      if (a.academicLevel !== b.academicLevel) {
+        return a.academicLevel === "secundaria" ? -1 : 1;
+      }
+      if (a.isEnglish !== b.isEnglish) {
+        return a.isEnglish ? 1 : -1;
+      }
+      const groupCmp = a.group.localeCompare(b.group, "es");
+      if (groupCmp !== 0) {
+        return groupCmp;
+      }
+      return a._sortOrder - b._sortOrder;
+    }
+
+    // Construir todas las filas activas del trimestre (sin duplicados: 1 fila por asignación activa)
+    const allTermRowsWithSort = activeAssignments
+      .map((assignment) => {
+        const {
+          subject,
+          teacher,
+          academicLevel,
+          groupLabel,
+          expectedStudentSet,
+        } = resolveAssignmentDisplay(assignment);
+
+        const submission = submissionByAssignmentId.get(assignment.id);
+        const rawEntries = submission
+          ? (entriesBySubmissionId.get(submission.id) ?? [])
+          : [];
+        const relevantEntries = rawEntries.filter((entry) =>
+          expectedStudentSet.has(entry.studentId),
+        );
+
+        const expectedCount = expectedStudentSet.size;
+        const capturedStudentIds = new Set(
+          relevantEntries
+            .filter(
+              (entry) =>
+                entry.finalGrade !== null &&
+                entry.status !== "pending" &&
+                entry.status !== "error",
+            )
+            .map((entry) => entry.studentId),
+        );
+        const capturedCount = capturedStudentIds.size;
+
+        const hasDuplicates = relevantEntries.some(
+          (entry) => entry.status === "duplicate",
+        );
+        const hasErrors = relevantEntries.some(
+          (entry) => entry.status === "error",
+        );
+
+        let progress = 0;
+        let rowStatus: AdminDashboardCaptureRowStatus = "Pendiente";
+
+        if (expectedCount > 0) {
+          if (capturedCount >= expectedCount) {
+            progress = 100;
+          } else if (capturedCount > 0) {
+            progress = Math.min(
+              99,
+              Math.max(1, Math.round((capturedCount / expectedCount) * 100)),
+            );
+          }
+        }
+
+        if (hasDuplicates) {
+          rowStatus = "Duplicado";
+        } else if (hasErrors) {
+          rowStatus = "Con error";
+        } else if (progress === 100) {
+          rowStatus = "Completo";
+        } else if (progress === 0) {
+          rowStatus = "Pendiente";
+        } else {
+          rowStatus = "En progreso";
+        }
+
+        const resolvedSubmissionStatus: CaptureSubmissionStatus | "none" =
+          submission?.status ?? "none";
+
+        const levelWindow = windowByLevel.get(academicLevel);
+        const windowStatus: CaptureWindowStatus =
+          levelWindow?.status ?? "locked";
+        const windowStatusLabel: CaptureWindowSpanishLabel =
+          levelWindow?.statusLabel ?? mapWindowStatusToSpanish(windowStatus);
+
+        return {
+          id: assignment.id,
+          group: groupLabel,
+          subject: subject.name,
+          teacher: teacher.fullName,
+          progress,
+          status: rowStatus,
+          academicLevel,
+          isEnglish: subject.isEnglish,
+          expectedStudentsCount: expectedCount,
+          capturedStudentsCount: capturedCount,
+          submissionStatus: resolvedSubmissionStatus,
+          windowStatus,
+          windowStatusLabel,
+          _sortOrder: subject.sortOrder,
+        };
+      })
+      .sort((a, b) => {
+        const activePriorityDiff =
+          (a.windowStatus === "active" ? 0 : 1) -
+          (b.windowStatus === "active" ? 0 : 1);
+        if (activePriorityDiff !== 0) {
+          return activePriorityDiff;
+        }
+        return compareCanonicalRowOrder(a, b);
+      });
+
+    const allTermRows: AdminDashboardTermRow[] = allTermRowsWithSort.map(
+      ({ _sortOrder: _unusedSort, ...cleanTermRow }) => {
+        void _unusedSort;
+        return cleanTermRow;
+      },
+    );
+
+    // Conservar captureRows 100 % idéntico en tipo, propiedades y orden canónico
     const captureRows: AdminDashboardCaptureRow[] = hasActiveCaptureWindow
-      ? activeAssignments
-          .filter((assignment) => {
-            const subject = subjectById.get(assignment.subjectId);
-            return subject ? activeWindowLevels.has(subject.level) : false;
-          })
-          .map((assignment) => {
-            const {
-              subject,
-              teacher,
-              academicLevel,
-              groupLabel,
-              expectedStudentSet,
-            } = resolveAssignmentDisplay(assignment);
-
-            const submission = submissionByAssignmentId.get(assignment.id);
-            const rawEntries = submission
-              ? (entriesBySubmissionId.get(submission.id) ?? [])
-              : [];
-            const relevantEntries = rawEntries.filter((entry) =>
-              expectedStudentSet.has(entry.studentId),
-            );
-
-            const expectedCount = expectedStudentSet.size;
-            const capturedStudentIds = new Set(
-              relevantEntries
-                .filter(
-                  (entry) =>
-                    entry.finalGrade !== null &&
-                    entry.status !== "pending" &&
-                    entry.status !== "error",
-                )
-                .map((entry) => entry.studentId),
-            );
-            const capturedCount = capturedStudentIds.size;
-
-            const hasDuplicates = relevantEntries.some(
-              (entry) => entry.status === "duplicate",
-            );
-            const hasErrors = relevantEntries.some(
-              (entry) => entry.status === "error",
-            );
-
-            let progress = 0;
-            let rowStatus: AdminDashboardCaptureRowStatus = "Pendiente";
-
-            if (expectedCount > 0) {
-              if (capturedCount >= expectedCount) {
-                progress = 100;
-              } else if (capturedCount > 0) {
-                progress = Math.min(
-                  99,
-                  Math.max(1, Math.round((capturedCount / expectedCount) * 100)),
-                );
-              }
-            }
-
-            if (hasDuplicates) {
-              rowStatus = "Duplicado";
-            } else if (hasErrors) {
-              rowStatus = "Con error";
-            } else if (progress === 100) {
-              rowStatus = "Completo";
-            } else if (progress === 0) {
-              rowStatus = "Pendiente";
-            } else {
-              rowStatus = "En progreso";
-            }
-
-            const resolvedSubmissionStatus: CaptureSubmissionStatus | "none" =
-              submission?.status ?? "none";
-
-            return {
-              id: assignment.id,
-              group: groupLabel,
-              subject: subject.name,
-              teacher: teacher.fullName,
-              progress,
-              status: rowStatus,
-              academicLevel,
-              isEnglish: subject.isEnglish,
-              expectedStudentsCount: expectedCount,
-              capturedStudentsCount: capturedCount,
-              submissionStatus: resolvedSubmissionStatus,
-              _sortOrder: subject.sortOrder,
-            };
-          })
-          .sort((a, b) => {
-            if (a.academicLevel !== b.academicLevel) {
-              return a.academicLevel === "secundaria" ? -1 : 1;
-            }
-            if (a.isEnglish !== b.isEnglish) {
-              return a.isEnglish ? 1 : -1;
-            }
-            const groupCmp = a.group.localeCompare(b.group, "es");
-            if (groupCmp !== 0) {
-              return groupCmp;
-            }
-            return a._sortOrder - b._sortOrder;
-          })
-          .map(({ _sortOrder: _unusedSort, ...cleanRow }) => {
-            void _unusedSort;
-            return cleanRow;
-          })
+      ? allTermRows
+          .filter((row) => row.windowStatus === "active")
+          .map(
+            ({
+              windowStatus: _unusedWinStatus,
+              windowStatusLabel: _unusedWinLabel,
+              ...captureRow
+            }) => {
+              void _unusedWinStatus;
+              void _unusedWinLabel;
+              return captureRow;
+            },
+          )
       : [];
 
     // Resumen real de entregas persistidas en SQLite para el trimestre de referencia
@@ -710,6 +769,7 @@ export async function getAdminDashboardData(
         duplicateGradeEntriesCount,
       },
       captureRows,
+      allTermRows,
       persistedSubmissionsSummary,
     };
   } finally {

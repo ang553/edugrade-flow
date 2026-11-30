@@ -329,4 +329,169 @@ describe("CFG-01 — Consultas de solo lectura para /demo/admin sobre SQLite rea
       expect(dashboard.catalogMetrics.activeAssignmentsCount).toBe(22);
     }
   });
+
+  it("5. expone en allTermRows las 22 asignaciones del trimestre sin duplicados incluyendo las 9 pendientes de Secundaria bloqueada, conservando captureRows intacto", async () => {
+    const dbPath = path.join(createTempDir(), "all-term-rows-seed.db");
+    {
+      const conn = await initializeDatabase({ filePath: dbPath });
+      await seedDatabase(conn.db);
+      await conn.close();
+    }
+
+    const dashboard = await getAdminDashboardData({ filePath: dbPath });
+    expect(dashboard.status).toBe("ready");
+    if (dashboard.status !== "ready") return;
+
+    // 22 asignaciones únicas sin duplicados
+    expect(dashboard.allTermRows).toHaveLength(22);
+    expect(new Set(dashboard.allTermRows.map((r) => r.id)).size).toBe(22);
+
+    // Orden prioritario: primero las 11 de ventana activa (Preparatoria), luego las 11 bloqueadas (Secundaria)
+    const firstEleven = dashboard.allTermRows.slice(0, 11);
+    const lastEleven = dashboard.allTermRows.slice(11);
+
+    expect(
+      firstEleven.every(
+        (r) =>
+          r.academicLevel === "preparatoria" &&
+          r.windowStatus === "active" &&
+          r.windowStatusLabel === "Activa",
+      ),
+    ).toBe(true);
+
+    expect(
+      lastEleven.every(
+        (r) =>
+          r.academicLevel === "secundaria" &&
+          r.windowStatus === "locked" &&
+          r.windowStatusLabel === "Bloqueada",
+      ),
+    ).toBe(true);
+
+    // Las 9 pendientes de Secundaria sin envío + las 2 entregas registradas de Secundaria
+    const secPendingUnsubmitted = lastEleven.filter(
+      (r) =>
+        r.progress === 0 &&
+        r.status === "Pendiente" &&
+        r.submissionStatus === "none",
+    );
+    const secSubmitted = lastEleven.filter(
+      (r) => r.submissionStatus === "submitted",
+    );
+    const secValidated = lastEleven.filter(
+      (r) => r.submissionStatus === "validated",
+    );
+
+    expect(secPendingUnsubmitted).toHaveLength(9);
+    expect(secSubmitted).toHaveLength(1);
+    expect(secValidated).toHaveLength(1);
+
+    // captureRows permanece 100 % idéntico en contenido y claves (sin propiedades extra)
+    expect(dashboard.captureRows).toHaveLength(11);
+    for (const row of dashboard.captureRows) {
+      expect("windowStatus" in row).toBe(false);
+      expect("windowStatusLabel" in row).toBe(false);
+    }
+
+    const strippedActiveRows = firstEleven.map(
+      ({
+        windowStatus: _ws,
+        windowStatusLabel: _wsl,
+        ...captureShape
+      }) => {
+        void _ws;
+        void _wsl;
+        return captureShape;
+      },
+    );
+    expect(strippedActiveRows).toEqual(dashboard.captureRows);
+  });
+
+  it("6. mantiene coherencia matemática exacta entre allTermRows, termMetrics y catalogMetrics", async () => {
+    const dbPath = path.join(createTempDir(), "all-term-rows-coherence.db");
+    {
+      const conn = await initializeDatabase({ filePath: dbPath });
+      await seedDatabase(conn.db);
+      await conn.close();
+    }
+
+    const dashboard = await getAdminDashboardData({ filePath: dbPath });
+    expect(dashboard.status).toBe("ready");
+    if (dashboard.status !== "ready") return;
+
+    const pendingCount = dashboard.allTermRows.filter(
+      (r) =>
+        r.submissionStatus === "none" ||
+        r.submissionStatus === "pending" ||
+        r.submissionStatus === "draft" ||
+        r.submissionStatus === "correction_requested",
+    ).length;
+    const submittedCount = dashboard.allTermRows.filter(
+      (r) => r.submissionStatus === "submitted",
+    ).length;
+    const validatedCount = dashboard.allTermRows.filter(
+      (r) => r.submissionStatus === "validated",
+    ).length;
+
+    expect(pendingCount).toBe(dashboard.termMetrics.pendingAssignmentsCount);
+    expect(pendingCount).toBe(18);
+    expect(submittedCount).toBe(dashboard.termMetrics.submittedSubmissionsCount);
+    expect(submittedCount).toBe(2);
+    expect(validatedCount).toBe(dashboard.termMetrics.validatedSubmissionsCount);
+    expect(validatedCount).toBe(2);
+
+    expect(pendingCount + submittedCount + validatedCount).toBe(
+      dashboard.catalogMetrics.activeAssignmentsCount,
+    );
+    expect(dashboard.allTermRows.length).toBe(
+      dashboard.catalogMetrics.activeAssignmentsCount,
+    );
+  });
+
+  it("7. cuando todas las ventanas del trimestre están cerradas, captureRows es [] pero allTermRows conserva las 22 asignaciones en modo solo lectura", async () => {
+    const dbPath = path.join(createTempDir(), "all-term-rows-closed.db");
+    {
+      const conn = await initializeDatabase({ filePath: dbPath });
+      await seedDatabase(conn.db);
+      await conn.db
+        .update(captureWindows)
+        .set({ status: "closed" })
+        .where(eq(captureWindows.id, "win_t2_sec"));
+      await conn.db
+        .update(captureWindows)
+        .set({ status: "closed" })
+        .where(eq(captureWindows.id, "win_t2_prep"));
+      await conn.close();
+    }
+
+    const firstRead = await getAdminDashboardData({ filePath: dbPath });
+    const secondRead = await getAdminDashboardData({ filePath: dbPath });
+    expect(secondRead).toEqual(firstRead);
+
+    expect(firstRead.status).toBe("ready");
+    if (firstRead.status !== "ready") return;
+
+    expect(firstRead.hasActiveCaptureWindow).toBe(false);
+    expect(firstRead.captureRows).toEqual([]);
+
+    expect(firstRead.allTermRows).toHaveLength(22);
+    expect(new Set(firstRead.allTermRows.map((r) => r.id)).size).toBe(22);
+    expect(
+      firstRead.allTermRows.every(
+        (r) => r.windowStatus === "closed" && r.windowStatusLabel === "Cerrada",
+      ),
+    ).toBe(true);
+
+    // Con ambas ventanas no activas, respeta orden canónico: secundaria antes que preparatoria
+    expect(
+      firstRead.allTermRows
+        .slice(0, 11)
+        .every((r) => r.academicLevel === "secundaria"),
+    ).toBe(true);
+    expect(
+      firstRead.allTermRows
+        .slice(11)
+        .every((r) => r.academicLevel === "preparatoria"),
+    ).toBe(true);
+  });
 });

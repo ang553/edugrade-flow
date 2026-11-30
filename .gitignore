@@ -56,3 +56,5 @@ screenshots/private/
 *.sqlite3
 data/local/
 /usuarios.md
+/UX_REFERENCE/
+

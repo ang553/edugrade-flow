@@ -37,4 +37,15 @@ Este repositorio es **EduGrade Flow**, una automatización de captura, revisión
 - Al cerrar una unidad, actualizar `.agents/state/STATUS.md`, `.agents/state/BACKLOG.md` (si aplica) y `.agents/state/HANDOFF.md` con hechos verificados. Registrar únicamente decisiones **aprobadas** en `DECISIONS.md`; no incluir secretos.
 - El estado `GATE_TECNICO_APROBADO` no sustituye `PENDIENTE_VALIDACION_MANUAL` ni la aprobación del usuario.
 
+### Metodología de implementación y validación UX/UI
+
+- **Responsabilidad de Antigravity:** implementación técnica, revisión independiente del código, verificación de requisitos funcionales, ejecución de `ESLint`, `TypeScript`, pruebas automatizadas y `build`, y documentación de cambios, riesgos y pendientes.
+- **Validación visual e interactiva:** se realiza manualmente por el usuario en su navegador con apoyo de un consultor UX/UI externo; la aprobación visual y funcional es siempre humana.
+- **Reglas operativas obligatorias en unidades UX/UI:**
+  - No delegar validaciones visuales a subagentes de navegador por defecto.
+  - No levantar instancias auxiliares del servidor únicamente para obtener capturas.
+  - No realizar automatizaciones de inicio de sesión para validaciones visuales.
+  - No repetir pruebas técnicas ya aprobadas sin una justificación concreta.
+  - Al cerrar cada bloque, entregar la URL local activa y una lista breve de comprobaciones manuales, deteniéndose tras la implementación y validación técnica.
+
 <!-- EDUGRADE-ANTIGRAVITY-V1 END -->

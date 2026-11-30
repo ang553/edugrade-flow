@@ -1,39 +1,36 @@
-# EduGrade Flow — Handoff de continuidad (`AUTH-01` → Revisión Usuario + ChatGPT)
+# EduGrade Flow — Handoff de continuidad (`UX-06` cerrado → Commit humano y planificación `CAP-01`)
 
-- **Fecha:** 2026-11-25
-- **Rama y commit base:** `feat/fase2-datos-persistencia` @ `4b6d234` (`feat: connect admin dashboard to SQLite`)
-- **Unidad completada:** `AUTH-01` (Autenticación real y gestión de cuentas docentes por Secretaría)
-- **Decisión registrada:** `DT-02` aprobada en `.agents/state/DECISIONS.md` (`better-auth@^1.7.28` + adaptador Drizzle SQLite + credenciales + plugin `admin` restringido).
-- **Estado de gate:** `VALIDADO_INTEGRACION_REAL` / `GATE_TECNICO_APROBADO` / `PENDIENTE_VALIDACION_MANUAL` (sin commits ni cambios fuera de alcance).
+- **Fecha:** 2026-11-29
+- **Rama y commit base:** `feature/ux-ui-redesign` @ `0efddb2` (`feat: implement authentication and teacher account management`)
+- **Unidades aprobadas visualmente por el usuario:** `UX-00`, `UX-01`, `UX-02` (`/login`), `UX-03` (`/admin` + `allTermRows`), `UX-04` (`/admin/cuentas` + `SideDrawer` + `ConfirmationDialog`) y `UX-05` (`/maestro` con y sin asignaciones).
+- **Unidad completada en este bloque:** `UX-06` (Validación integral, auditoría acumulada, verificación de privacidad/seguridad, sincronización documental y cierre técnico del rediseño UX/UI sobre `AUTH-01`).
+- **Decisiones vigentes:** `GOV-01`, `GOV-02`, `SCOPE-01`, `DT-01`, `DT-02`, `DT-04-UNIT`, `DT-UX-01` y `DT-UX-02` en `.agents/state/DECISIONS.md`.
+- **Estado de gate:** `COMPLETADO` / `GATE_TECNICO_APROBADO` (sin `git add`, `commit`, `push` ni `merge`; control Git humano).
 
-## Resumen de cambios verificados en `AUTH-01`
+## Resumen ejecutivo del cierre `UX-00`–`UX-06`
 
-1. **Esquema Drizzle y migración incremental (`src/db/{schema,relations}.ts`, `drizzle/0002_auth_tables_and_user_lifecycle.sql`):**
-   - Extiende `users` sin recrearla (`email_verified`, `image`, `banned`, `ban_reason`, `ban_expires`, `updated_at`) y crea `accounts`, `sessions` y `verifications` con `FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE RESTRICT`. Conserva el 100 % de catálogos, entregas y calificaciones existentes.
-2. **Motor de autenticación, DAL y ciclo de vida docente (`src/lib/auth/**`, `src/db/init-admin.ts`):**
-   - Better Auth con `drizzleAdapter(..., { provider: "sqlite", usePlural: true })`, `disableSignUp: true`, `deleteUser.enabled: false`, `cookieCache.enabled: false`, cookies `HttpOnly` / `SameSite=Lax` / `Path=/` (`Secure` en producción) y `BETTER_AUTH_SECRET` obligatorio (`>= 32` chars) en producción (secreto efímero criptográfico en memoria en dev/test si no está configurado).
-   - CLI `npm run auth:init-admin` para crear/actualizar la cuenta `admin` inicial desde variables de entorno o prompt oculto TTY sin imprimir secretos.
-   - Operaciones atómicas en SQLite (`listTeacherAccounts`, `createTeacherAccount`, `setTeacherAccountActiveStatus`, `resetTeacherPassword`): vinculación `1:1` `users` ↔ `teachers`, revocación inmediata (`DELETE FROM sessions`) al desactivar o restablecer contraseña y prohibición absoluta de borrado irreversible.
-3. **Protección de rutas, endpoints y separación del modo demo (`src/proxy.ts`, `src/app/**`, `src/components/**`):**
-   - `src/proxy.ts` (Next.js 16) redirige `/admin/:path*` y `/maestro/:path*` sin cookie a `/login`; guardias DAL verifican sesión, `isActive`, `!banned` y rol directamente en SQLite en páginas (`/admin`, `/admin/cuentas`, `/maestro`), Server Actions y Route Handlers.
-   - `/api/auth/[...all]/route.ts` aplica lista blanca *default-deny* bloqueando `/sign-up*`, `/delete-user*`, `/update-user*`, `/change-email*`, `/admin/remove-user`, `/admin/set-role`, `/admin/impersonate*` y mutaciones directas fuera de `/api/admin/accounts/**` (protegidos además con validación CSRF de `Content-Type: application/json` + `Origin`).
-   - `/` y `/demo/**` quedan estáticos (`○`) usando solo `@/data` en memoria, sin acceso a SQLite ni permisos reales.
+1. **Consistencia del Design System (`DT-UX-01`):**
+   - Tokens CSS/Tailwind v4 centralizados en `src/app/globals.css`, marca desacoplada (`src/config/brand.ts` + `BrandMark.tsx`), `lucide-react` y `19` primitivas/layouts compartidos; `0` colores hexadecimales arbitrarios en los `27` archivos `.tsx` rediseñados o creados.
+2. **Integridad funcional y contratos de datos (`AUTH-01` + `DT-UX-02`):**
+   - `0` modificaciones en `src/lib/auth/**`, `src/proxy.ts`, `src/app/api/**`, `src/app/login/actions.ts`, `src/app/admin/cuentas/actions.ts`, `src/domain/**`, `src/db/{schema,relations,operations,seed,migrate}.ts`, `drizzle/**` y `src/app/demo/**`.
+   - Ampliación exclusivamente de solo lectura en `src/db/admin-dashboard.ts` (`allTermRows`) con `captureRows` intacto, más corrección del ciclo `useActionState` al restablecer contraseñas en `TeacherAccountsManager.tsx`.
+   - Ningún módulo pendiente (`CAP-01`, `CAP-02`, `REV-01`, `REV-02`, `XLSX-01`, `XLSX-02`) se presenta como operativo en rutas autenticadas.
+3. **Privacidad, seguridad y documentación:**
+   - Exclusión activa verificada (`git check-ignore -v`) de `/UX_REFERENCE/`, `.env*`, `data/local/`, `data/private/` y `/usuarios.md`; `0` nombres, CURP reales o referencias identificables de institución privada en código, pruebas o documentos.
+   - Documentación sincronizada en `README.md`, `docs/11-design-system.md`, `docs/12-ai-ui-rules.md` y `.agents/state/{STATUS,BACKLOG,HANDOFF}.md`.
 
-## Evidencia de QA independiente (Orquestador)
+## Evidencia final de QA independiente (`GOV-02`, pasada única)
 
 | Verificación | Comando / inspección | Resultado observado | Estado |
 |---|---|---|---|
-| ESLint | `npm run lint` | `exit 0` (0 errores, 0 warnings) | PASS |
-| TypeScript | `npx tsc --noEmit` | `exit 0` (compilación estricta limpia) | PASS |
-| Vitest (`DOM-01` + `DB-01` + `CFG-01` + `AUTH-01`) | `npm test` | `exit 0` — `4` archivos, `43/43` tests PASS (`31` previos + `12` casos obligatorios de `AUTH-01`), `0` SKIP/XFAIL | PASS |
-| Build Next.js 16.2.9 | `npm run build` | `exit 0` — `/` y `/demo/**` estáticos (`○`); `/login`, `/admin`, `/admin/cuentas`, `/maestro` y `/api/**` dinámicos (`ƒ`); `Proxy` activo | PASS |
-| Seguridad de dependencias | `npm audit --json` | `0` vulnerabilidades en `better-auth` y sus dependencias (total heredado baja de `19` a `18` al resolver `zod`) | PASS |
-| Higiene Git y secretos | `git status --short --branch` / `git check-ignore` | `.env`, `.env.local` y `data/local/*.db` ignorados; `0` secretos o datos reales en código | PASS |
-| Validación visual humana | Prueba manual de login, gestión de cuentas, desactivación y acceso docente | Pendiente de confirmación por el usuario | PENDIENTE_VALIDACION_MANUAL |
+| Rutas protegidas sin regresión | `git diff 0efddb2 -- src/lib/auth src/proxy.ts src/app/api src/domain drizzle` | `0` diferencias | PASS |
+| ESLint | `npm run lint` | `exit 0` (`0` errores, `0` warnings) | PASS |
+| TypeScript | `npx tsc --noEmit` | `exit 0` (tipado estricto limpio) | PASS |
+| Vitest | `npm test` | `exit 0` — `4` suites, **`46/46` tests PASS** (`0` SKIP/XFAIL) | PASS |
+| Build producción | `npm run build` | `exit 0` — `/` y `/demo/**` estáticas (`○`); `/login`, `/admin`, `/admin/cuentas`, `/maestro`, `/api/**` dinámicas (`ƒ`) | PASS |
+| Validación visual humana | `UX-01` a `UX-05` en navegador local | Aprobadas explícitamente por el usuario | APROBADO |
 
-## Decisiones pendientes y primera acción concreta de continuación
+## Primera acción concreta de continuación
 
-- **Pendientes antes de `CAP-01` / `CAP-02`:** validación manual local de `AUTH-01`, commit humano en `feat/fase2-datos-persistencia`, confirmación de negocio **`#7`** (alcance de guardado parcial `draft` docente) y autorización explícita de Usuario + ChatGPT para iniciar **`CAP-01`**.
-- **Primera acción concreta de continuación:** inicializar `.env.local`, ejecutar `npm run db:init` y `npm run auth:init-admin`, probar en `http://localhost:3000/login` el ciclo Secretaría (`/admin/cuentas`) ↔ Maestro (`/maestro`), realizar el commit humano de `AUTH-01` y solicitar autorización para **`CAP-01`**.
-
-**No compartir en otros chats secretos, contraseñas, PII ni archivos `.xlsx` reales.**
+1. **Control Git humano:** Inspeccionar `git status` en `feature/ux-ui-redesign`, registrar el commit del rediseño UX/UI y definir si continúa sobre esta rama o se integra en `feat/fase2-datos-persistencia`.
+2. **Antes de autorizar `CAP-01`/`CAP-02`:** Confirmar con Usuario + ChatGPT las decisiones de negocio `#1` (topes/decimales por criterio en Secundaria `1–10`) y `#7` (persistencia de `borrador` parcial del docente en SQLite) listadas en `.agents/state/DECISIONS.md`.

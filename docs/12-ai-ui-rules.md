@@ -1,5 +1,6 @@
 # 12. AI UI Rules
 
+> **Nota de sincronización (`DT-UX-01`):** Para todas las vistas autenticadas y nuevos módulos (`CAP-01`, `CAP-02`, `REV-01`, `REV-02`, `XLSX-01`, `XLSX-02`), utilizar exclusivamente los tokens semánticos **Modern Academic** definidos en `src/app/globals.css` (`bg-background`, `bg-surface`, `text-foreground`, `text-muted-foreground`, `border-border`, `bg-brand-primary`, `bg-brand-deep`, `bg-brand-gold`, `status-*` y `.edu-table`) junto con las primitivas existentes en `src/components/ui/` y `src/components/layout/`, evitando colores hexadecimales arbitrarios o clases heredadas `blue-700`/`zinc-50`.
 
 # 2. Objetivo visual obligatorio
 

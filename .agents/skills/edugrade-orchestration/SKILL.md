@@ -49,6 +49,11 @@ Si el runtime carece de `invoke_subagent`, NO fingir una delegación: trabajar d
 - Los fakes prueban comportamiento simulado, no persistencia, integración ni control real de permisos.
 - No declarar integración o aceptación manual sin evidencia. Un bloqueo de entorno es `BLOQUEADO_ENTORNO`, no un PASS.
 - Corregir dentro del alcance a través del implementador, repetir validación afectada y regresión proporcional. Escalar decisiones arquitectónicas, datos o permisos.
+- **Metodología vigente para bloques UX/UI (`GOV-02`):**
+  - Antigravity se encarga de la implementación técnica, revisión independiente del código, verificación de requisitos funcionales, gates técnicos (`ESLint`, `TypeScript`, pruebas automatizadas y `build`) y documentación de cambios, riesgos y pendientes.
+  - La validación visual e interactiva en navegador corresponde manualmente al usuario junto con su consultor UX/UI externo.
+  - **Prohibido por defecto en bloques UX/UI:** delegar validaciones visuales a subagentes de navegador, levantar instancias auxiliares únicamente para obtener capturas, automatizar inicios de sesión con fines visuales o repetir pruebas técnicas ya aprobadas sin justificación concreta.
+  - Al concluir la validación técnica de cada unidad UX/UI, entregar la URL local y una lista breve de comprobaciones manuales y **detenerse** en espera de aprobación humana.
 
 ## Gates y resultados
 
