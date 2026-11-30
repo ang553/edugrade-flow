@@ -1,6 +1,6 @@
 # EduGrade Flow — Reglas confirmadas y mapa de Excel
 
-**Estado:** documento de consolidación, pendiente de revisión e integración al repositorio.
+**Estado:** integrado en `main` (`33840a4`) y referenciado operativamente por `docs/14-contrato-funcional-y-excel.md`.
 **Fecha de referencia:** 24 de noviembre de 2026.
 **Finalidad:** preservar las decisiones de negocio ya acordadas y los hallazgos estructurales del Excel de referencia; distinguir hechos confirmados de decisiones aún pendientes.
 

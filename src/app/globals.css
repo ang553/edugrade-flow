@@ -1,13 +1,133 @@
 @import "tailwindcss";
 
 :root {
-  --background: #fafafa;
-  --foreground: #0f172a;
+  /* Modern Academic — Identidad y superficies */
+  --brand-deep: #03483f;
+  --brand-primary: #006b60;
+  --brand-primary-hover: #02544b;
+  --brand-gold: #ddb84d;
+
+  --background: #faf7f1;
+  --surface: #ffffff;
+  --surface-subtle: #f5f8f6;
+  --surface-warm-hover: #efece4;
+  --input-surface: #fcfbf8;
+
+  --foreground: #182b32;
+  --muted-foreground: #52665f;
+  --placeholder: #6b7280;
+
+  --border: #e5e7eb;
+  --border-strong: #d1d5db;
+  --border-hover: #9ca3af;
+
+  /* Estados semánticos con contraste WCAG AA */
+  --success-bg: #dcfce7;
+  --success-fg: #166534;
+  --success-border: #bbf7d0;
+
+  --warning-bg: #fef3c7;
+  --warning-fg: #92400e;
+  --warning-border: #fde68a;
+
+  --danger-bg: #fee2e2;
+  --danger-fg: #991b1b;
+  --danger-border: #fecaca;
+  --danger-border-strong: #fca5a5;
+  --danger-border-hover: #f87171;
+
+  --neutral-bg: #f1f5f9;
+  --neutral-fg: #475569;
+  --neutral-border: #e2e8f0;
+
+  --info-bg: #dbeafe;
+  --info-fg: #1e40af;
+  --info-border: #bfdbfe;
+
+  --orange-bg: #ffedd5;
+  --orange-fg: #9a3412;
+  --orange-border: #fed7aa;
+
+  /* Aviso institucional cálido */
+  --institutional-bg: #faf5e8;
+  --institutional-fg: #182b32;
+  --institutional-border: #ede3c8;
+
+  /* Superficies sutiles para indicadores operativos (KPIs) */
+  --kpi-warning-surface: #fffbeb;
+  --kpi-info-surface: #f4f8fd;
+  --kpi-danger-surface: #fef6f6;
+  --kpi-success-surface: #f4fbf6;
+
+  /* Barras de avance operativas */
+  --progress-complete: #006b60;
+  --progress-in-progress: #1e40af;
+  --progress-pending: #d97706;
+  --progress-error: #dc2626;
+  --progress-duplicate: #ea580c;
 }
 
 @theme inline {
+  --color-brand-deep: var(--brand-deep);
+  --color-brand-primary: var(--brand-primary);
+  --color-brand-primary-hover: var(--brand-primary-hover);
+  --color-brand-gold: var(--brand-gold);
+
   --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-surface-subtle: var(--surface-subtle);
+  --color-surface-warm-hover: var(--surface-warm-hover);
+  --color-input-surface: var(--input-surface);
+
   --color-foreground: var(--foreground);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-placeholder: var(--placeholder);
+
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-border-hover: var(--border-hover);
+
+  --color-success-bg: var(--success-bg);
+  --color-success-fg: var(--success-fg);
+  --color-success-border: var(--success-border);
+
+  --color-warning-bg: var(--warning-bg);
+  --color-warning-fg: var(--warning-fg);
+  --color-warning-border: var(--warning-border);
+
+  --color-danger-bg: var(--danger-bg);
+  --color-danger-fg: var(--danger-fg);
+  --color-danger-border: var(--danger-border);
+  --color-danger-border-strong: var(--danger-border-strong);
+  --color-danger-border-hover: var(--danger-border-hover);
+
+  --color-neutral-bg: var(--neutral-bg);
+  --color-neutral-fg: var(--neutral-fg);
+  --color-neutral-border: var(--neutral-border);
+
+  --color-info-bg: var(--info-bg);
+  --color-info-fg: var(--info-fg);
+  --color-info-border: var(--info-border);
+
+  --color-orange-bg: var(--orange-bg);
+  --color-orange-fg: var(--orange-fg);
+  --color-orange-border: var(--orange-border);
+
+  --color-institutional-bg: var(--institutional-bg);
+  --color-institutional-fg: var(--institutional-fg);
+  --color-institutional-border: var(--institutional-border);
+
+  --color-kpi-warning-surface: var(--kpi-warning-surface);
+  --color-kpi-info-surface: var(--kpi-info-surface);
+  --color-kpi-danger-surface: var(--kpi-danger-surface);
+  --color-kpi-success-surface: var(--kpi-success-surface);
+
+  --color-progress-complete: var(--progress-complete);
+  --color-progress-in-progress: var(--progress-in-progress);
+  --color-progress-pending: var(--progress-pending);
+  --color-progress-error: var(--progress-error);
+  --color-progress-duplicate: var(--progress-duplicate);
+
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
@@ -16,4 +136,56 @@ body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+}
+
+/* Foco accesible institucional consistente */
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--brand-primary);
+  outline-offset: 2px;
+}
+
+/* Utilidades base para tablas institucionales compactas */
+.edu-table-wrapper {
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  background-color: var(--surface);
+}
+
+.edu-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  color: var(--foreground);
+}
+
+.edu-table thead tr {
+  border-bottom: 1px solid var(--border);
+  background-color: var(--surface-subtle);
+  text-align: left;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+}
+
+.edu-table th {
+  padding: 0.5625rem 0.75rem;
+  white-space: nowrap;
+}
+
+.edu-table td {
+  padding: 0.5rem 0.75rem;
+  vertical-align: middle;
+  border-bottom: 1px solid var(--neutral-bg);
+}
+
+.edu-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.edu-table tbody tr:hover {
+  background-color: var(--surface-subtle);
 }

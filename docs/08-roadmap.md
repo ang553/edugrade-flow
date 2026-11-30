@@ -10,17 +10,11 @@ El roadmap divide el proyecto en fases para construir una aplicación web funcio
 
 ## Estado actual del proyecto
 
-El proyecto se encuentra en fase de descubrimiento, análisis y documentación.
+El **MVP visual simulado** (fases iniciales de descubrimiento, diseño e interfaz demo) y la **Fase 0 de estabilización técnica** se encuentran **completados**.
 
-Ya se identificaron:
-
-* Problema principal.
-* Flujo actual.
-* Requerimientos iniciales.
-* Flujo propuesto.
-* Modelo de datos.
-* Pantallas principales.
-* Validaciones necesarias.
+* Las fases 1 a 17 de este documento se conservan íntegras como registro histórico de descubrimiento y construcción del prototipo funcional en cliente.
+* El contrato funcional consolidado y la especificación exacta de salidas `.xlsx` están definidos en [`docs/14-contrato-funcional-y-excel.md`](./14-contrato-funcional-y-excel.md).
+* El plan técnico vigente en 5 etapas para la **implementación real con persistencia, autenticación y exportación `.xlsx`** se encuentra en [`docs/15-roadmap-implementacion-real.md`](./15-roadmap-implementacion-real.md).
 
 ---
 

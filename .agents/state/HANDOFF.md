@@ -1,34 +1,36 @@
-# EduGrade Flow — Handoff de continuidad
+# EduGrade Flow — Handoff de continuidad (`UX-06` cerrado → Commit humano y planificación `CAP-01`)
 
-- **Fecha:** 2026-11-24
-- **Rama y commit base:** `chore/orquestador-antigravity-v1` @ `95d7c6e` (`new readme`)
-- **Estado Git actual:** `M AGENTS.md`, `M src/app/demo/admin/revision/page.tsx`, `M src/components/ui/Button.tsx`, `?? .agents/` (sin `git add`/`commit`/`push`).
-- **Unidad cerrada técnicamente:** `FIX-TS-01` — Estado: `GATE_TECNICO_APROBADO` / `PENDIENTE_VALIDACION_MANUAL`.
+- **Fecha:** 2026-11-29
+- **Rama y commit base:** `feature/ux-ui-redesign` @ `0efddb2` (`feat: implement authentication and teacher account management`)
+- **Unidades aprobadas visualmente por el usuario:** `UX-00`, `UX-01`, `UX-02` (`/login`), `UX-03` (`/admin` + `allTermRows`), `UX-04` (`/admin/cuentas` + `SideDrawer` + `ConfirmationDialog`) y `UX-05` (`/maestro` con y sin asignaciones).
+- **Unidad completada en este bloque:** `UX-06` (Validación integral, auditoría acumulada, verificación de privacidad/seguridad, sincronización documental y cierre técnico del rediseño UX/UI sobre `AUTH-01`).
+- **Decisiones vigentes:** `GOV-01`, `GOV-02`, `SCOPE-01`, `DT-01`, `DT-02`, `DT-04-UNIT`, `DT-UX-01` y `DT-UX-02` en `.agents/state/DECISIONS.md`.
+- **Estado de gate:** `COMPLETADO` / `GATE_TECNICO_APROBADO` (sin `git add`, `commit`, `push` ni `merge`; control Git humano).
 
-## Resumen de cambios en `FIX-TS-01`
+## Resumen ejecutivo del cierre `UX-00`–`UX-06`
 
-1. `src/app/demo/admin/revision/page.tsx` (L155): se tipó el retorno de `groupedKeys.map` como `Omit<ReviewRow, "status" | "observation"> | null`, evitando el ensanchamiento de `level` a `string` y preservando `"Secundaria" | "Preparatoria"`.
-2. `src/components/ui/Button.tsx` (L40): se reemplazó `if ("href" in props && props.href)` por `if (props.href !== undefined)`, estrechando limpiamente la unión discriminada `ButtonProps` entre `<Link>` y `<button>` sin usar `any` ni `@ts-ignore`.
+1. **Consistencia del Design System (`DT-UX-01`):**
+   - Tokens CSS/Tailwind v4 centralizados en `src/app/globals.css`, marca desacoplada (`src/config/brand.ts` + `BrandMark.tsx`), `lucide-react` y `19` primitivas/layouts compartidos; `0` colores hexadecimales arbitrarios en los `27` archivos `.tsx` rediseñados o creados.
+2. **Integridad funcional y contratos de datos (`AUTH-01` + `DT-UX-02`):**
+   - `0` modificaciones en `src/lib/auth/**`, `src/proxy.ts`, `src/app/api/**`, `src/app/login/actions.ts`, `src/app/admin/cuentas/actions.ts`, `src/domain/**`, `src/db/{schema,relations,operations,seed,migrate}.ts`, `drizzle/**` y `src/app/demo/**`.
+   - Ampliación exclusivamente de solo lectura en `src/db/admin-dashboard.ts` (`allTermRows`) con `captureRows` intacto, más corrección del ciclo `useActionState` al restablecer contraseñas en `TeacherAccountsManager.tsx`.
+   - Ningún módulo pendiente (`CAP-01`, `CAP-02`, `REV-01`, `REV-02`, `XLSX-01`, `XLSX-02`) se presenta como operativo en rutas autenticadas.
+3. **Privacidad, seguridad y documentación:**
+   - Exclusión activa verificada (`git check-ignore -v`) de `/UX_REFERENCE/`, `.env*`, `data/local/`, `data/private/` y `/usuarios.md`; `0` nombres, CURP reales o referencias identificables de institución privada en código, pruebas o documentos.
+   - Documentación sincronizada en `README.md`, `docs/11-design-system.md`, `docs/12-ai-ui-rules.md` y `.agents/state/{STATUS,BACKLOG,HANDOFF}.md`.
 
-## Evidencia exacta de QA (reproducida independientemente por el Orquestador)
+## Evidencia final de QA independiente (`GOV-02`, pasada única)
 
-| Verificación | Comando o acción | Resultado observado | Estado |
+| Verificación | Comando / inspección | Resultado observado | Estado |
 |---|---|---|---|
-| Alcance del diff en `src/` | `git status --short --branch`; `git diff -- src/` | Solo `revision/page.tsx` y `Button.tsx` (`2 insertions(+), 2 deletions(-)`) | PASS |
-| Llamadores de `Button` | Inspección de `href=` e imports en `src/**` | 9 archivos importadores; todos los `href` son rutas literales no vacías | PASS |
-| ESLint | `npm run lint` | `exit 0` (0 errores, 0 warnings) | PASS |
-| TypeScript (pre y post-build) | `npx tsc --noEmit` | `exit 0` (0 errores) | PASS |
-| Build producción | `npm run build` | `exit 0` (Turbopack `6.2s`, TS `7.6s`, `10/10` páginas estáticas generadas) | PASS |
-| Validación interactiva / manual | Navegador (`npm run dev`) + revisión humana | No ejecutada en este paquete | PENDIENTE_VALIDACION_MANUAL |
-
-## Problemas y riesgos pendientes
-
-- **Vulnerabilidades heredadas:** `17` vulnerabilidades reportadas por `npm audit` durante `npm ci` (`1 critical, 8 high, 8 moderate`), pendientes de decisión de actualización.
-- **Sin suite de tests automatizados:** `0` archivos de test y sin runner configurado en `package.json`.
-- **Brecha funcional del MVP:** Validaciones y estados en `src/data/grades.ts` siguen siendo fixtures en memoria; decisiones de BD, auth, despliegue y librería Excel continúan abiertas en `DECISIONS.md`.
+| Rutas protegidas sin regresión | `git diff 0efddb2 -- src/lib/auth src/proxy.ts src/app/api src/domain drizzle` | `0` diferencias | PASS |
+| ESLint | `npm run lint` | `exit 0` (`0` errores, `0` warnings) | PASS |
+| TypeScript | `npx tsc --noEmit` | `exit 0` (tipado estricto limpio) | PASS |
+| Vitest | `npm test` | `exit 0` — `4` suites, **`46/46` tests PASS** (`0` SKIP/XFAIL) | PASS |
+| Build producción | `npm run build` | `exit 0` — `/` y `/demo/**` estáticas (`○`); `/login`, `/admin`, `/admin/cuentas`, `/maestro`, `/api/**` dinámicas (`ƒ`) | PASS |
+| Validación visual humana | `UX-01` a `UX-05` en navegador local | Aprobadas explícitamente por el usuario | APROBADO |
 
 ## Primera acción concreta de continuación
 
-Con Usuario + ChatGPT: validar manualmente/aceptar `FIX-TS-01`, decidir el commit humano en `chore/orquestador-antigravity-v1` (gobernanza + `FIX-TS-01`) y definir el alcance de `PLAN-01` (auditoría de brecha requisitos vs. MVP y diseño de fases/stack) antes de cualquier implementación funcional.
-
-**No compartir en otros chats secretos, claves, PII ni datos reales.**
+1. **Control Git humano:** Inspeccionar `git status` en `feature/ux-ui-redesign`, registrar el commit del rediseño UX/UI y definir si continúa sobre esta rama o se integra en `feat/fase2-datos-persistencia`.
+2. **Antes de autorizar `CAP-01`/`CAP-02`:** Confirmar con Usuario + ChatGPT las decisiones de negocio `#1` (topes/decimales por criterio en Secundaria `1–10`) y `#7` (persistencia de `borrador` parcial del docente en SQLite) listadas en `.agents/state/DECISIONS.md`.

@@ -13,87 +13,112 @@ export default function Home() {
               EduGrade Flow
             </h1>
             <p className="mt-4 text-base leading-7 text-slate-700 lg:text-lg">
-              Sistema web para capturar, validar y generar actas y boletas escolares en Excel.
+              Sistema web institucional para capturar, validar, revisar y generar
+              actas y boletas escolares en Excel.
             </p>
 
             <div className="mt-6 flex flex-wrap gap-3">
-              <Button href="/demo">Ver demo</Button>
-              <Button variant="secondary">Ver documentación</Button>
+              <Button href="/login">Iniciar sesión</Button>
+              <Button href="/demo" variant="secondary">
+                Ver demo pública
+              </Button>
             </div>
           </div>
         </section>
 
         <section className="mt-6 grid gap-4 lg:grid-cols-2">
-          <Card title="Problema actual" description="Situaciones del flujo manual que se buscan resolver.">
+          <Card
+            title="Problema actual"
+            description="Situaciones del flujo manual que se buscan resolver."
+          >
             <ul className="space-y-2 text-sm text-slate-700">
-              <li>Captura repetitiva por formularios.</li>
-              <li>Revisión manual de respuestas.</li>
-              <li>Riesgo de duplicados.</li>
-              <li>Generación manual de actas y boletas.</li>
+              <li>Captura repetitiva por formularios aislados.</li>
+              <li>Revisión manual de respuestas por grupo y nivel.</li>
+              <li>Riesgo de registros duplicados o fuera de escala.</li>
+              <li>Armado manual de actas y boletas en hojas de cálculo.</li>
             </ul>
           </Card>
 
-          <Card title="Solución propuesta" description="Enfoque funcional para el nuevo flujo escolar.">
+          <Card
+            title="Solución propuesta"
+            description="Enfoque funcional para el flujo administrativo escolar."
+          >
             <ul className="space-y-2 text-sm text-slate-700">
-              <li>Captura en tabla.</li>
-              <li>Validación automática.</li>
-              <li>Control de trimestre activo.</li>
-              <li>Revisión administrativa.</li>
-              <li>Generación de documentos en Excel.</li>
+              <li>Acceso autenticado con cuentas docentes administradas por Secretaría.</li>
+              <li>Control independiente de ventanas de captura por nivel educativo.</li>
+              <li>Validación automática de escalas (1–10 en secundaria y 0–100 en preparatoria).</li>
+              <li>Revisión administrativa centralizada y resguardo histórico ante rotación docente.</li>
+              <li>Generación controlada de actas y boletas en Excel.</li>
             </ul>
           </Card>
         </section>
 
         <section className="mt-6 grid gap-4 lg:grid-cols-3">
-          <Card title="Módulos principales" description="Bloques principales del sistema.">
+          <Card
+            title="Módulos principales"
+            description="Bloques principales del sistema."
+          >
             <ul className="space-y-2 text-sm text-slate-700">
-              <li>Panel secretaria/admin.</li>
-              <li>Captura del maestro.</li>
-              <li>Validaciones.</li>
-              <li>Actas.</li>
-              <li>Boletas.</li>
+              <li>Panel administrativo de Secretaría.</li>
+              <li>Gestión de cuentas docentes.</li>
+              <li>Captura tabular del maestro.</li>
+              <li>Revisión y validación académica.</li>
+              <li>Actas y boletas en Excel.</li>
             </ul>
           </Card>
 
-          <Card title="Flujo simplificado" description="Secuencia operativa esperada en el MVP.">
+          <Card
+            title="Flujo simplificado"
+            description="Secuencia operativa del sistema."
+          >
             <ol className="space-y-2 text-sm text-slate-700">
-              <li>1. Secretaría configura trimestre.</li>
-              <li>2. Maestro captura calificaciones.</li>
-              <li>3. Sistema valida errores.</li>
-              <li>4. Secretaría revisa pendientes.</li>
-              <li>5. Sistema genera actas y boletas.</li>
+              <li>1. Secretaría configura ciclo, ventanas y cuentas docentes.</li>
+              <li>2. Maestro inicia sesión y captura calificaciones.</li>
+              <li>3. Sistema valida escalas, sumas y duplicados.</li>
+              <li>4. Secretaría revisa pendientes y valida entregas.</li>
+              <li>5. Sistema genera actas por grupo y boletas por alumno.</li>
             </ol>
           </Card>
 
-          <Card title="Beneficios esperados" description="Impacto funcional del flujo digital.">
+          <Card
+            title="Beneficios esperados"
+            description="Impacto funcional del flujo digital."
+          >
             <ul className="space-y-2 text-sm text-slate-700">
               <li>Menos captura repetitiva.</li>
-              <li>Menos errores.</li>
-              <li>Mejor control administrativo.</li>
-              <li>Mayor rapidez para generar documentos.</li>
-              <li>Información más ordenada.</li>
+              <li>Detección inmediata de errores de escala.</li>
+              <li>Trazabilidad histórica ante rotación de maestros.</li>
+              <li>Mayor rapidez para emitir actas y boletas.</li>
+              <li>Información escolar consistente y estructurada.</li>
             </ul>
           </Card>
         </section>
 
         <section className="mt-6 grid gap-4 lg:grid-cols-[2fr_1fr]">
-          <Card title="Estado del proyecto" description="Estatus actual de avance para el portafolio.">
+          <Card
+            title="Estado del proyecto"
+            description="Avance verificado del sistema."
+          >
             <ul className="space-y-2 text-sm text-slate-700">
-              <li>Documentación completada.</li>
-              <li>Datos ficticios creados.</li>
-              <li>Base visual creada.</li>
-              <li>Siguiente paso: pantallas funcionales.</li>
+              <li>Motor de validaciones académicas y persistencia SQLite implementados.</li>
+              <li>Autenticación real y gestión de cuentas docentes activas (/login, /admin, /maestro).</li>
+              <li>Recorrido público de portafolio conservado en modo demostración (/demo).</li>
+              <li>Siguiente fase: captura docente persistida, revisión y exportación .xlsx.</li>
             </ul>
           </Card>
 
-          <Card title="Aviso de datos ficticios" description="Protección de información.">
+          <Card
+            title="Aviso de datos ficticios"
+            description="Protección estricta de información."
+          >
             <p className="text-sm leading-6 text-slate-700">
-              Este proyecto no usa datos reales ni información sensible de institución,
-              alumnos o maestros.
+              Este repositorio utiliza exclusivamente datos sintéticos y ficticios.
+              No contiene nombres, CURP, correos ni calificaciones reales de ninguna
+              institución, alumnado o personal docente.
             </p>
             <div className="mt-4 flex flex-wrap gap-2">
               <Badge tone="green">Datos ficticios</Badge>
-              <Badge tone="slate">Uso académico</Badge>
+              <Badge tone="slate">Uso demostrativo</Badge>
             </div>
           </Card>
         </section>

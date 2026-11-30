@@ -138,24 +138,30 @@ screenshots/demo/
 ## Rutas principales
 
 ```text
-/                         Landing page
-/demo                     Selección de rol
-/demo/maestro             Panel del maestro
-/demo/maestro/captura     Captura de calificaciones
-/demo/admin               Panel administrativo
-/demo/admin/revision      Revisión administrativa
-/demo/admin/documentos    Actas y boletas en demo
+/                         Landing page pública
+/login                    Inicio de sesión institucional por rol (AUTH-01)
+/admin                    Dashboard operativo de Secretaría conectado a SQLite (CFG-01 / UX-03)
+/admin/cuentas            Directorio y gestión de cuentas docentes por Secretaría (AUTH-01 / UX-04)
+/maestro                  Portal docente autenticado con asignaciones reales (AUTH-01 / UX-05)
+/demo                     Selección de rol (simulador público sin sesión)
+/demo/maestro             Panel del maestro (demo)
+/demo/maestro/captura     Simulador interactivo de captura de calificaciones (demo)
+/demo/admin               Panel administrativo (demo)
+/demo/admin/revision      Simulador de revisión administrativa (demo)
+/demo/admin/documentos    Vista previa simulada de actas y boletas (demo)
 ```
 
 ---
 
 ## Tecnologías utilizadas
 
-* Next.js
-* React
-* TypeScript
-* Tailwind CSS
-* Datos ficticios en archivos locales
+* Next.js 16 (App Router) + React 19
+* TypeScript (modo estricto)
+* Tailwind CSS v4 + Design System **Modern Academic** (`lucide-react` + `Geist`)
+* SQLite local + Drizzle ORM (`@libsql/client`, migraciones SQL y triggers de integridad)
+* Better Auth (`better-auth`, sesiones persistentes en servidor y control de acceso `admin` / `teacher`)
+* Vitest (pruebas unitarias, de persistencia y de integración de autenticación/permisos)
+* 100 % datos ficticios y marca institucional neutral desacoplada (`EduGrade Flow`)
 
 ---
 
@@ -176,7 +182,10 @@ edugrade-flow/
 │   ├── 09-caso-estudio.md
 │   ├── 10-diseno-ui.md
 │   ├── 11-design-system.md
-│   └── 12-ai-ui-rules.md
+│   ├── 12-ai-ui-rules.md
+│   ├── 13-reglas-confirmadas-y-mapa-excel.md
+│   ├── 14-contrato-funcional-y-excel.md
+│   └── 15-roadmap-implementacion-real.md
 │
 ├── screenshots/
 │   ├── demo/
@@ -221,46 +230,38 @@ http://localhost:3000
 ## Estado actual del proyecto
 
 ```text
-MVP visual funcional completado.
+Etapa 1 + AUTH-01 + Rediseño UX/UI Modern Academic implementados y validados.
 ```
 
-El proyecto ya cuenta con un flujo demo completo:
+El repositorio combina dos capas claramente diferenciadas:
 
-```text
-Landing
-→ Selección de rol
-→ Captura del maestro
-→ Revisión administrativa
-→ Generación simulada de actas y boletas
-```
+1. **Módulos reales conectados a SQLite y autenticación (`AUTH-01` + `UX-01` a `UX-06`):**
+   * Motor puro de dominio académico y validaciones (`src/domain/academic/`).
+   * Esquema relacional SQLite (`14` tablas + migraciones `0000`–`0002`), triggers de integridad y semilla ficticia reproducible (`npm run db:init` y `npm run auth:init-admin`).
+   * Inicio de sesión por rol (`/login`), revocación inmediata de sesiones y protección de rutas (`src/proxy.ts` + guardias en servidor).
+   * Dashboard operativo de Secretaría (`/admin`) con indicadores trimestrales y selector de alcance (`Todo el trimestre` / `Ventanas activas`), directorio y ciclo de vida de cuentas docentes (`/admin/cuentas`) y portal docente autenticado (`/maestro`) con escenarios con y sin asignaciones.
+2. **Demostración pública interactiva (`/demo/**`):**
+   * Conserva el recorrido simulado en memoria de captura, revisión y vista previa documental con datos ficticios para inspección sin credenciales.
 
-La aplicación todavía no implementa backend, autenticación real, base de datos ni generación real de archivos Excel. Es una demo funcional de interfaz y flujo de negocio.
+Contrato funcional, contratos Excel y roadmap técnico en 5 etapas documentados en [`docs/14-contrato-funcional-y-excel.md`](./docs/14-contrato-funcional-y-excel.md) y [`docs/15-roadmap-implementacion-real.md`](./docs/15-roadmap-implementacion-real.md).
 
 ---
 
-## Limitaciones actuales
+## Alcance pendiente (no habilitado aún en rutas productivas)
 
-* No hay autenticación real.
-* No hay backend.
-* No hay base de datos.
-* No se guardan datos de forma persistente.
-* La generación de actas y boletas es simulada.
-* No se descargan archivos Excel reales.
-* Los datos usados son ficticios.
+* Captura transaccional docente en base de datos y pegado validado desde Excel (`CAP-01` y `CAP-02`).
+* Flujo real de revisión administrativa, solicitud de correcciones y bitácora de excepciones (`REV-01` y `REV-02`).
+* Generación y descarga real de archivos `.xlsx` de Actas y Boletas (`XLSX-01` y `XLSX-02`).
+* Suite automatizada E2E de navegador (`QA-01`).
 
 ---
 
-## Próximas mejoras
+## Próximos bloques del roadmap
 
-* Implementar autenticación por rol.
-* Conectar una base de datos.
-* Guardar capturas reales.
-* Implementar generación real de archivos Excel.
-* Agregar historial de correcciones.
-* Agregar permisos por usuario.
-* Agregar exportación de actas por materia.
-* Agregar exportación de boletas por alumno.
-* Mejorar trazabilidad administrativa.
+* Implementar selector real de asignaciones docentes y tabla multi-escala conectada a SQLite (`CAP-01`).
+* Implementar pegado validado desde Excel (`V11`, `V12`) y guardado/envío transaccional (`CAP-02`).
+* Conectar revisión administrativa, correcciones y bitácora `AuditException` (`REV-01`, `REV-02`).
+* Incorporar validadores pre-documento y exportación `.xlsx` real de Actas y Boletas (`XLSX-01`, `XLSX-02`).
 
 ---
 

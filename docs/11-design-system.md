@@ -1,5 +1,11 @@
 # 11. Design System
 
+> **Actualización vigente (`DT-UX-01`, bloques `UX-01` a `UX-06`):** El sistema visual activo de **EduGrade Flow** implementa la dirección **Modern Academic** centralizada en `src/app/globals.css` (Tailwind CSS v4 `:root` + `@theme inline`), tipografía `Geist` (`src/app/layout.tsx`), iconografía `lucide-react` e identidad institucional neutral desacoplada (`src/config/brand.ts` y `src/components/brand/BrandMark.tsx`).
+>
+> - **Tokens principales implementados:** `--brand-deep` (`#03483F`, sidebar institucional), `--brand-primary` (`#006B60`, acciones primarias y enlaces), `--brand-gold` (`#DDB84D`, acento institucional y navegación lateral activa **Opción A** con texto/icono `#182B32` = `7.72:1` WCAG AAA), `--background` (`#FAF7F1`, lienzo cálido), `--surface` (`#FFFFFF`), `--foreground` (`#182B32`), `--muted-foreground` (`#52665F`), `--border` (`#E5E7EB`) y pares semánticos WCAG AA (`status-success`, `status-warning`, `status-danger`, `status-info`, `status-neutral`).
+> - **Primitivas reutilizables (`src/components/`):** `AppShell`, `Sidebar`, `Topbar`, `PageHeader`, `BrandMark`, `Button`, `Badge`, `StatusBadge`, `Card`, `MetricCard`, `ProgressBar`, `Input`, `Select`, `FilterBar`, `Alert`, `EmptyState`, `SideDrawer`, `ConfirmationDialog` y utilidades `.edu-table`.
+> - Las secciones siguientes conservan las reglas operativas obligatorias de densidad, jerarquía de tablas, escalas académicas, microcopy en español y ausencia de decoración; en caso de diferencia cromática con la paleta preliminar (`zinc`/`blue-700`), **prevalecen los tokens semánticos Modern Academic de `src/app/globals.css`**.
+
 ## Objetivo de este documento
 
 Este documento define el sistema visual base de **EduGrade Flow**.

@@ -7,38 +7,56 @@ export default function DemoPage() {
     <div className="min-h-screen bg-zinc-50 text-slate-900">
       <main className="mx-auto w-full max-w-5xl px-6 py-10 lg:px-10 lg:py-12">
         <section className="rounded-xl border border-slate-200 bg-white p-7 shadow-sm shadow-slate-900/5 lg:p-10">
-          <Badge tone="blue">Acceso demo</Badge>
+          <div className="flex flex-wrap items-center gap-2">
+            <Badge tone="slate">Modo demostración pública</Badge>
+            <Badge tone="green">Datos estáticos ficticios</Badge>
+          </div>
           <h1 className="mt-4 text-3xl font-semibold tracking-tight text-slate-900 lg:text-4xl">
-            Selección de rol
+            Recorrido demostrativo de pantallas
           </h1>
           <p className="mt-3 max-w-2xl text-base leading-7 text-slate-700">
-            Elige el tipo de usuario para recorrer una vista inicial del sistema.
-            Esta navegación no usa autenticación real.
+            Estas vistas públicas muestran la interfaz con datos sintéticos en
+            memoria para revisión de portafolio. No consultan datos persistidos
+            ni otorgan permisos reales en el sistema.
           </p>
+          <div className="mt-5 flex flex-wrap gap-3">
+            <Button href="/login">Ir a inicio de sesión real</Button>
+            <Button href="/" variant="secondary">
+              Volver a portada
+            </Button>
+          </div>
         </section>
 
         <section className="mt-6 grid gap-4 lg:grid-cols-2">
-          <Card title="Entrar como secretaria/admin" description="Vista de control operativo y revisión académica.">
+          <Card
+            title="Vista demo: Secretaría / Admin"
+            description="Demostración estática del tablero de control operativo."
+          >
             <ul className="space-y-2 text-sm text-slate-700">
-              <li>Revisar capturas.</li>
-              <li>Controlar trimestre activo.</li>
-              <li>Validar errores.</li>
-              <li>Generar actas y boletas.</li>
+              <li>Consultar ventanas de captura simuladas.</li>
+              <li>Explorar indicadores con datos estáticos en memoria.</li>
+              <li>Recorrer pantallas de revisión y documentos demo.</li>
             </ul>
             <div className="mt-5">
-              <Button href="/demo/admin">Abrir panel administrativo</Button>
+              <Button href="/demo/admin" variant="secondary">
+                Abrir demo administrativa
+              </Button>
             </div>
           </Card>
 
-          <Card title="Entrar como maestro" description="Vista inicial de captura y seguimiento de evaluación.">
+          <Card
+            title="Vista demo: Maestro"
+            description="Demostración estática de captura y validaciones locales."
+          >
             <ul className="space-y-2 text-sm text-slate-700">
-              <li>Ver materias asignadas.</li>
-              <li>Capturar calificaciones.</li>
-              <li>Pegar desde Excel.</li>
-              <li>Validar errores antes de guardar.</li>
+              <li>Ver resumen simulado de materias.</li>
+              <li>Probar tabla interactiva de captura en memoria.</li>
+              <li>Revisar validaciones de escala y pegado desde Excel.</li>
             </ul>
             <div className="mt-5">
-              <Button href="/demo/maestro">Abrir panel del maestro</Button>
+              <Button href="/demo/maestro" variant="secondary">
+                Abrir demo del maestro
+              </Button>
             </div>
           </Card>
         </section>
