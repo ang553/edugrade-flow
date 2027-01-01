@@ -28,12 +28,13 @@ export const REQUIRED_METADATA_KEYS: readonly GradeMetadataFieldKey[] = [
   "teacherId",
 ];
 
-const CRITERIA_LABELS: Readonly<Record<EvaluationCriterionKey, string>> = {
-  participation: "Participación",
-  project: "Proyecto",
-  assignments: "Trabajos",
-  exam: "Examen",
-};
+export const CRITERIA_LABELS: Readonly<Record<EvaluationCriterionKey, string>> =
+  {
+    participation: "Participación",
+    project: "Proyecto",
+    assignments: "Trabajos",
+    exam: "Examen",
+  };
 
 const METADATA_LABELS: Readonly<Record<GradeMetadataFieldKey, string>> = {
   cycleId: "Ciclo escolar",

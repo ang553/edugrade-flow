@@ -133,14 +133,16 @@ Si el valor es menor a 0, se marca error.
 
 ---
 
-## V07. Rango máximo de calificación
+## V07. Rango máximo de calificación y de cada criterio configurado
 
-La calificación final no debe superar el máximo permitido.
+La calificación final no debe superar el máximo permitido para el nivel educativo (`10` en secundaria, `100` en preparatoria), y el puntaje obtenido por cada alumno en un criterio no puede superar el máximo configurado por el maestro para ese criterio en la asignación y trimestre (`0 <= puntaje <= máximo del criterio`).
 
-### Regla inicial
+### Regla confirmada (`RULE-CAP-01`)
 
 ```text
-Calificación final máxima: 100
+Secundaria: suma de máximos configurados = 10; calificación final máxima = 10
+Preparatoria: suma de máximos configurados = 100; calificación final máxima = 100
+No existen topes fijos institucionales por criterio (cualquier criterio puede ser >= 0).
 ```
 
 ### Ejemplo inválido
@@ -213,6 +215,8 @@ Si un alumno pertenece al grupo o nivel seleccionado y no tiene captura, se marc
 ## V11. Pegado desde Excel
 
 Cuando el maestro copie y pegue datos desde Excel, el sistema debe validar que los valores pegados sean compatibles con la columna destino.
+
+En la captura docente conectada, el pegado se realiza directamente sobre la celda inicial de la tabla (`Ctrl + V`), sin botón ni panel adicional. Se conservan «Validar errores», el rechazo de desbordamientos de filas/columnas sin truncar y la conservación de valores inválidos para su corrección explícita.
 
 ### Ejemplo
 

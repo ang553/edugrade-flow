@@ -403,6 +403,10 @@ export const captureSubmissions = sqliteTable(
       .notNull()
       .references(() => teacherAssignments.id, { onDelete: "restrict" }),
     status: text("status", { enum: CAPTURE_SUBMISSION_STATUSES }).notNull(),
+    participationMax: real("participation_max"),
+    projectMax: real("project_max"),
+    assignmentsMax: real("assignments_max"),
+    examMax: real("exam_max"),
     submittedAt: text("submitted_at"),
     submittedBy: text("submitted_by").references(() => users.id, {
       onDelete: "restrict",
@@ -412,6 +416,7 @@ export const captureSubmissions = sqliteTable(
       onDelete: "restrict",
     }),
     reviewNotes: text("review_notes"),
+    updatedAt: text("updated_at"),
   },
   (t) => [
     uniqueIndex("capture_submissions_term_assignment_uidx").on(

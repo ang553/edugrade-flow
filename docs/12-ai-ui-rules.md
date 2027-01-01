@@ -353,13 +353,15 @@ materia
 grupo oficial o nivel de inglés
 trimestre activo
 cantidad de alumnos
-botón Pegar desde Excel
+pegado directo desde Excel sobre las celdas (Ctrl + V), sin botón ni panel adicional
 botón Validar errores
 botón Guardar captura
 tabla de alumnos
 resumen de captura
 estados por fila
 ```
+
+Si un criterio tiene máximo de 0 puntos, sus celdas deben contener `0` para calcular la calificación final; dejarlas vacías mantiene la fila pendiente. Mostrar esta indicación junto al botón existente **«Completar con 0 criterios de 0 pts»**, que completa únicamente esas celdas vacías y conserva los valores ya escritos.
 
 Columnas obligatorias:
 
@@ -434,7 +436,7 @@ Correcto:
 ```text id="cn2l9a"
 Guardar captura
 Validar errores
-Pegar desde Excel
+Completar con 0 criterios de 0 pts
 Revisar pendientes
 Generar acta
 Generar boleta

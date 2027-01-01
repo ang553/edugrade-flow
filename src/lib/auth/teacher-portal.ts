@@ -1,14 +1,13 @@
 import { eq } from "drizzle-orm";
-import type {
-  AcademicLevel,
-  CaptureSubmissionStatus,
-  CaptureWindowStatus,
-} from "@/domain/academic";
 import {
-  teachers,
-  type AppDatabase,
-  type CaptureWindowSpanishLabel,
-} from "@/db";
+  evaluateCaptureWindowAccess,
+  type AcademicLevel,
+  type CaptureSubmissionStatus,
+  type CaptureWindowStatus,
+} from "@/domain/academic";
+import type { CaptureWindowSpanishLabel } from "@/db/admin-dashboard";
+import type { AppDatabase } from "@/db/client";
+import { teachers } from "@/db/schema";
 
 export type TeacherPortalAssignmentItem = {
   assignmentId: string;
@@ -19,8 +18,14 @@ export type TeacherPortalAssignmentItem = {
   levelLabel: "Secundaria" | "Preparatoria";
   targetLabel: string;
   expectedStudentsCount: number;
+  capturedStudentsCount: number;
+  draftEntriesCount: number;
   windowStatus: CaptureWindowStatus;
   windowStatusLabel: CaptureWindowSpanishLabel;
+  opensAt: string | null;
+  closesAt: string | null;
+  canEditCapture: boolean;
+  captureBlockReason: string | null;
   scaleLabel: "1 a 10" | "0 a 100";
   submissionStatus: CaptureSubmissionStatus | "none";
   submissionStatusLabel: string;
@@ -45,8 +50,15 @@ export type TeacherPortalData = {
     levelLabel: "Secundaria" | "Preparatoria";
     status: CaptureWindowStatus;
     statusLabel: CaptureWindowSpanishLabel;
+    opensAt?: string | null;
+    closesAt?: string | null;
+    windowTimingNote?: string | null;
   }>;
   assignments: TeacherPortalAssignmentItem[];
+};
+
+export type GetAuthenticatedTeacherPortalOptions = {
+  now?: Date | string;
 };
 
 function mapWindowLabel(status: CaptureWindowStatus): CaptureWindowSpanishLabel {
@@ -75,7 +87,10 @@ function mapSubmissionLabel(status: CaptureSubmissionStatus | "none"): string {
 export async function getAuthenticatedTeacherPortalData(
   db: AppDatabase,
   userId: string,
+  options?: GetAuthenticatedTeacherPortalOptions,
 ): Promise<TeacherPortalData | null> {
+  const now = options?.now ?? new Date();
+
   const teacherRow = await db.query.teachers.findFirst({
     where: eq(teachers.userId, userId),
   });
@@ -100,12 +115,18 @@ export async function getAuthenticatedTeacherPortalData(
           levelLabel: "Secundaria",
           status: "locked",
           statusLabel: "Bloqueada",
+          opensAt: null,
+          closesAt: null,
+          windowTimingNote: null,
         },
         {
           academicLevel: "preparatoria",
           levelLabel: "Preparatoria",
           status: "locked",
           statusLabel: "Bloqueada",
+          opensAt: null,
+          closesAt: null,
+          windowTimingNote: null,
         },
       ],
       assignments: [],
@@ -124,6 +145,7 @@ export async function getAuthenticatedTeacherPortalData(
     allEnrollments,
     teacherAssignmentRows,
     allSubmissions,
+    allGradeEntries,
   ] = await Promise.all([
     db.query.terms.findMany(),
     db.query.captureWindows.findMany(),
@@ -134,6 +156,7 @@ export async function getAuthenticatedTeacherPortalData(
     db.query.englishLevelEnrollments.findMany(),
     db.query.teacherAssignments.findMany(),
     db.query.captureSubmissions.findMany(),
+    db.query.gradeEntries.findMany(),
   ]);
 
   const cycleTerms = allTerms
@@ -148,7 +171,15 @@ export async function getAuthenticatedTeacherPortalData(
     "preparatoria",
   ];
 
-  const windowByLevel = new Map<AcademicLevel, CaptureWindowStatus>();
+  const rawWindowRowByLevel = new Map<
+    AcademicLevel,
+    (typeof allWindows)[number] | undefined
+  >();
+  const effectiveWindowStatusByLevel = new Map<
+    AcademicLevel,
+    CaptureWindowStatus
+  >();
+
   const captureWindows = orderedLevels.map((level) => {
     const found = referenceTerm
       ? allWindows.find(
@@ -158,16 +189,51 @@ export async function getAuthenticatedTeacherPortalData(
             w.academicLevel === level,
         )
       : undefined;
-    const status: CaptureWindowStatus = found?.status ?? "locked";
-    windowByLevel.set(level, status);
+    rawWindowRowByLevel.set(level, found);
+
+    let effectiveStatus: CaptureWindowStatus = "locked";
+    let windowTimingNote: string | null = null;
+
+    if (referenceTerm && found) {
+      const access = evaluateCaptureWindowAccess({
+        term: referenceTerm,
+        captureWindow: found,
+        academicLevel: level,
+        now,
+        submissionStatus: "pending",
+      });
+
+      if (access.canCapture) {
+        effectiveStatus = "active";
+      } else {
+        const isClosedState =
+          referenceTerm.status === "closed" ||
+          found.status === "closed" ||
+          access.issues.some(
+            (issue) => issue.code === "V29" && issue.field === "closesAt",
+          );
+        effectiveStatus = isClosedState ? "closed" : "locked";
+        if (found.status === "active") {
+          windowTimingNote = access.message;
+        }
+      }
+    } else if (referenceTerm?.status === "closed") {
+      effectiveStatus = "closed";
+    }
+
+    effectiveWindowStatusByLevel.set(level, effectiveStatus);
+
     return {
       academicLevel: level,
       levelLabel:
         level === "secundaria"
           ? ("Secundaria" as const)
           : ("Preparatoria" as const),
-      status,
-      statusLabel: mapWindowLabel(status),
+      status: effectiveStatus,
+      statusLabel: mapWindowLabel(effectiveStatus),
+      opensAt: found?.opensAt ?? null,
+      closesAt: found?.closesAt ?? null,
+      windowTimingNote,
     };
   });
 
@@ -175,7 +241,7 @@ export async function getAuthenticatedTeacherPortalData(
   const subjectById = new Map(allSubjects.map((s) => [s.id, s]));
   const englishLevelById = new Map(allEnglishLevels.map((el) => [el.id, el]));
 
-  const activeStudentsByGroupId = new Map<string, number>();
+  const activeStudentIdSetByGroupId = new Map<string, Set<string>>();
   const activeStudentIds = new Set<string>();
   for (const student of allStudents) {
     const group = groupById.get(student.officialGroupId);
@@ -185,24 +251,28 @@ export async function getAuthenticatedTeacherPortalData(
       group?.isActive
     ) {
       activeStudentIds.add(student.id);
-      activeStudentsByGroupId.set(
-        student.officialGroupId,
-        (activeStudentsByGroupId.get(student.officialGroupId) ?? 0) + 1,
-      );
+      let groupSet = activeStudentIdSetByGroupId.get(student.officialGroupId);
+      if (!groupSet) {
+        groupSet = new Set<string>();
+        activeStudentIdSetByGroupId.set(student.officialGroupId, groupSet);
+      }
+      groupSet.add(student.id);
     }
   }
 
-  const activeStudentsByEnglishLevelId = new Map<string, number>();
+  const activeStudentIdSetByEnglishLevelId = new Map<string, Set<string>>();
   for (const enr of allEnrollments) {
     if (
       enr.cycleId === activeCycle.id &&
       enr.isActive &&
       activeStudentIds.has(enr.studentId)
     ) {
-      activeStudentsByEnglishLevelId.set(
-        enr.englishLevelId,
-        (activeStudentsByEnglishLevelId.get(enr.englishLevelId) ?? 0) + 1,
-      );
+      let levelSet = activeStudentIdSetByEnglishLevelId.get(enr.englishLevelId);
+      if (!levelSet) {
+        levelSet = new Set<string>();
+        activeStudentIdSetByEnglishLevelId.set(enr.englishLevelId, levelSet);
+      }
+      levelSet.add(enr.studentId);
     }
   }
 
@@ -216,6 +286,19 @@ export async function getAuthenticatedTeacherPortalData(
       )
       .map((subm) => [subm.assignmentId, subm]),
   );
+
+  const gradesBySubmissionId = new Map<
+    string,
+    Array<(typeof allGradeEntries)[number]>
+  >();
+  for (const entry of allGradeEntries) {
+    let list = gradesBySubmissionId.get(entry.submissionId);
+    if (!list) {
+      list = [];
+      gradesBySubmissionId.set(entry.submissionId, list);
+    }
+    list.push(entry);
+  }
 
   const assignments: TeacherPortalAssignmentItem[] = teacherAssignmentRows
     .filter(
@@ -235,7 +318,7 @@ export async function getAuthenticatedTeacherPortalData(
         academicLevel === "secundaria" ? "Secundaria" : "Preparatoria";
 
       let targetLabel: string;
-      let expectedStudentsCount = 0;
+      let expectedStudentIdSet: Set<string>;
 
       if (!subject.isEnglish) {
         const group = asg.officialGroupId
@@ -245,7 +328,8 @@ export async function getAuthenticatedTeacherPortalData(
           return [];
         }
         targetLabel = `${group.name} ${levelLabel}`;
-        expectedStudentsCount = activeStudentsByGroupId.get(group.id) ?? 0;
+        expectedStudentIdSet =
+          activeStudentIdSetByGroupId.get(group.id) ?? new Set<string>();
       } else {
         const engLevel = asg.englishLevelId
           ? englishLevelById.get(asg.englishLevelId)
@@ -254,14 +338,49 @@ export async function getAuthenticatedTeacherPortalData(
           return [];
         }
         targetLabel = engLevel.name;
-        expectedStudentsCount =
-          activeStudentsByEnglishLevelId.get(engLevel.id) ?? 0;
+        expectedStudentIdSet =
+          activeStudentIdSetByEnglishLevelId.get(engLevel.id) ??
+          new Set<string>();
       }
 
-      const windowStatus = windowByLevel.get(academicLevel) ?? "locked";
+      const expectedStudentsCount = expectedStudentIdSet.size;
+      const rawWindow = rawWindowRowByLevel.get(academicLevel);
+      const windowStatus =
+        effectiveWindowStatusByLevel.get(academicLevel) ?? "locked";
       const submission = submissionByAssignmentId.get(asg.id);
       const submissionStatus: CaptureSubmissionStatus | "none" =
         submission?.status ?? "none";
+
+      let canEditCapture = false;
+      let captureBlockReason: string | null =
+        "No existe trimestre activo configurado.";
+
+      if (referenceTerm) {
+        const assignmentAccess = evaluateCaptureWindowAccess({
+          term: referenceTerm,
+          captureWindow: rawWindow,
+          academicLevel,
+          now,
+          submissionStatus: submission?.status ?? "pending",
+        });
+        canEditCapture = assignmentAccess.canCapture;
+        captureBlockReason = assignmentAccess.canCapture
+          ? null
+          : assignmentAccess.message;
+      }
+
+      const submissionGrades = submission
+        ? (gradesBySubmissionId.get(submission.id) ?? []).filter((entry) =>
+            expectedStudentIdSet.has(entry.studentId),
+          )
+        : [];
+      const draftEntriesCount = submissionGrades.length;
+      const capturedStudentsCount = submissionGrades.filter(
+        (entry) =>
+          entry.finalGrade !== null &&
+          entry.status !== "pending" &&
+          entry.status !== "error",
+      ).length;
 
       return [
         {
@@ -273,8 +392,14 @@ export async function getAuthenticatedTeacherPortalData(
           levelLabel,
           targetLabel,
           expectedStudentsCount,
+          capturedStudentsCount,
+          draftEntriesCount,
           windowStatus,
           windowStatusLabel: mapWindowLabel(windowStatus),
+          opensAt: rawWindow?.opensAt ?? null,
+          closesAt: rawWindow?.closesAt ?? null,
+          canEditCapture,
+          captureBlockReason,
           scaleLabel:
             academicLevel === "secundaria"
               ? ("1 a 10" as const)

@@ -126,8 +126,27 @@ export default async function AuthenticatedTeacherPage() {
   const submittedCount = assignments.filter(
     (item) => item.submissionStatus === "submitted",
   ).length;
+  const draftCount = assignments.filter(
+    (item) => item.submissionStatus === "draft",
+  ).length;
+  const correctionRequestedCount = assignments.filter(
+    (item) => item.submissionStatus === "correction_requested",
+  ).length;
   const submittedOrValidatedCount = validatedCount + submittedCount;
   const pendingCount = assignments.length - submittedOrValidatedCount;
+  const unstartedCount = Math.max(
+    0,
+    pendingCount - draftCount - correctionRequestedCount,
+  );
+
+  const pendingHelperText =
+    draftCount > 0 && correctionRequestedCount > 0
+      ? `${draftCount} en borrador · ${correctionRequestedCount} por corregir · ${unstartedCount} sin iniciar`
+      : draftCount > 0
+        ? `${draftCount} en borrador · ${unstartedCount} sin iniciar`
+        : correctionRequestedCount > 0
+          ? `${correctionRequestedCount} por corregir · ${unstartedCount} sin iniciar`
+          : "Pendientes de envío o corrección";
 
   return (
     <AppShell
@@ -229,7 +248,7 @@ export default async function AuthenticatedTeacherPage() {
             <MetricCard
               title="Sin entregar / pendientes"
               value={pendingCount}
-              helperText="Pendientes de envío o corrección"
+              helperText={pendingHelperText}
               tone={pendingCount > 0 ? "warning" : "neutral"}
               icon={<Clock className="h-4 w-4" />}
             />
