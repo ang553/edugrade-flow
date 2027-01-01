@@ -63,6 +63,8 @@ export type ValidationCode =
   | "V08"
   | "V09"
   | "V10"
+  | "V11"
+  | "V12"
   | "V13"
   | "V14"
   | "V15"

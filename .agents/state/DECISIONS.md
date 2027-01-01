@@ -12,6 +12,12 @@ Registra **solo decisiones aprobadas**, con fecha, motivo y alcance. No converti
 | DT-04-UNIT | Runner de pruebas unitarias y de persistencia: **Vitest** (`^4.1.12`, compatible con Node 24 y `@types/node@^20`) | Autorizada explícitamente para Fase 2 / Bloque 1 (`2026-11-24`); la herramienta E2E (p. ej. Playwright) permanece pendiente | APROBADA (ALCANCE UNIT/DB) |
 | DT-UX-01 | Rediseño incremental **Modern Academic** sobre rama `feature/ux-ui-redesign` (`0efddb2`): tokens centralizados en Tailwind v4 (`#03483F`, `#006B60`, `#DDB84D`, `#FAF7F1`, `#FFFFFF`, `#182B32`), iconografía **`lucide-react`**, navegación lateral activa **Opción A** (pastilla `#DDB84D` con texto/icono `#182B32`, contraste `7.72:1` WCAG AAA), marca institucional neutral desacoplada (`EduGrade Flow`) y exclusión de `/UX_REFERENCE/` en `.gitignore` | Autorizada explícitamente por el usuario tras revisión de `UX-00` (`2026-11-29`) | APROBADA |
 | DT-UX-02 | Ampliación de solo lectura de `AdminDashboardReadyData` en `src/db/admin-dashboard.ts` añadiendo `allTermRows` (`AdminDashboardTermRow[]` con `windowStatus` y `windowStatusLabel`) sin alterar `captureRows`, esquema SQLite, migraciones ni reglas académicas, para habilitar el selector de alcance `"Todo el trimestre"` (vista predeterminada) / `"Ventanas activas"` en `/admin` | Autorizada explícitamente por el usuario durante el cierre de `UX-03` (`2026-11-29`); cubierta por `3` nuevos tests en `admin-dashboard.test.ts` (`46/46` total) | APROBADA |
+| RULE-CAP-01 | Distribución máxima de puntos por criterio decidida libremente por cada maestro entre `Participación`, `Proyecto`, `Trabajos` y `Examen` (`>= 0`, sin topes fijos institucionales por criterio), asociada a `(assignmentId, termId)` en `capture_submissions`, exigiendo suma exacta `10` en `secundaria` y `100` en `preparatoria`, validando `0 <= puntaje <= máximo del criterio`, sin sumar `inasistencias` y sin inventar redondeos ni mínimos aprobatorios | Confirmada y autorizada explícitamente por Usuario + ChatGPT en el bloque `CAP-01 + CAP-02` (`2026-11-30`) sobre rama `feature/cap-01-02-captura-real` | APROBADA |
+| RULE-CAP-02 | Persistencia de borradores parciales docentes (`status = "draft"`) en SQLite (`capture_submissions` + `grade_entries`) recuperables tras cerrar sesión, diferenciada del envío definitivo transaccional (`status = "submitted"`) que exige confirmación explícita del maestro, 100 % de alumnos completos/validados, vigencia activa de ventana también por fechas (`opensAt`/`closesAt`, `V29`) y bloqueo inmediato de edición posterior (`V21`) | Confirmada y autorizada explícitamente por Usuario + ChatGPT en el bloque `CAP-01 + CAP-02` (`2026-11-30`) sobre rama `feature/cap-01-02-captura-real` | APROBADA |
+
+## Ajuste de captura autorizado el 2027-01-01
+
+- **CAP-UX-02 — APROBADA por instrucción explícita del usuario:** retirar el botón y panel «Pegar desde Excel», conservar el pegado directo sobre celdas y «Validar errores», y explicar junto al botón existente cómo completar con cero los criterios cuyo máximo sea cero. No cambia reglas académicas, esquema, permisos ni persistencia. El usuario autoriza revisar, crear el commit y publicar la rama actual en GitHub si pasan los controles, conservando cambios y datos locales y excluyendo información privada. Esta autorización no incluye merge ni implementación de `REV-01`/`REV-02`.
 
 ## Decisiones técnicas pendientes (requieren aprobación de Usuario + ChatGPT antes de sus bloques)
 
@@ -25,13 +31,13 @@ Detalle de opciones en `docs/15-roadmap-implementacion-real.md` (§4):
 
 Detalle completo en `docs/14-contrato-funcional-y-excel.md` (§6.2). En `DOM-01`/`DB-01` se aislaron como parámetros configurables sin inventar reglas definitivas:
 
-1. Tope de puntos por criterio y uso de decimales en Secundaria (`1–10`) bajo suma `V08` (parametrizado vía `decimalsAllowed` y `maxCriterionScores`).
+1. *(Resuelta en `RULE-CAP-01`, `2026-11-30`):* Distribución máxima por criterio configurable por el maestro (`>= 0`) asociada a `(assignmentId, termId)` con suma `10` (`secundaria`) y `100` (`preparatoria`), decimales permitidos y sin redondeos inventados.
 2. Reglas exactas de redondeo, decimales y fórmula de `Calificación ordinaria` en Acta y Boleta (parametrizado vía `roundingStrategy` opcional).
 3. Separación entre umbral de advertencia `scale_warning` en Preparatoria (`suspiciousLowThreshold` configurable en `GradeScale`) y umbral mínimo aprobatorio por nivel.
 4. Docente titular/firmante en el encabezado del Acta de Inglés cuando los alumnos del grupo oficial cursan distintos niveles con diferentes maestros.
 5. Emisión de Boletas parciales en trimestres intermedios (`I` y `II` Trimestre) con trimestres futuros vacíos vs. solo al cierre anual.
 6. Origen/captura de `Reporte de conducta` y obligatoriedad de `CURP` en Boleta (sin crear módulo disciplinario aparte).
-7. Persistencia de `borrador` parcial del maestro en BD y alcance de edición directa administrativa en excepciones (`corrected`) además de `correction_requested`.
+7. *(Persistencia de `borrador` docente resuelta en `RULE-CAP-02`, `2026-11-30`).* Permanece pendiente para `REV-02` el alcance de edición directa administrativa en excepciones (`corrected`) además de `correction_requested`.
 8. Confirmación de diseño definitivo de plantillas `.xlsx`, escalamiento dinámico de filas e impresión.
 
 Agregar un ADR únicamente tras una aprobación explícita.

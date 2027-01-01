@@ -385,14 +385,31 @@ export async function saveValidatedGradeEntry(
     where: eq(gradeScales.academicLevel, student.officialGroup.level),
   });
 
+  const maxCriterionScores =
+    submission.participationMax !== null &&
+    submission.projectMax !== null &&
+    submission.assignmentsMax !== null &&
+    submission.examMax !== null
+      ? {
+          participation: submission.participationMax,
+          project: submission.projectMax,
+          assignments: submission.assignmentsMax,
+          exam: submission.examMax,
+        }
+      : undefined;
+
   const scaleConfig: GradeScaleConfig = persistedScale
     ? getGradeScaleConfig(persistedScale.academicLevel, {
         minGrade: persistedScale.minGrade,
         maxGrade: persistedScale.maxGrade,
         decimalsAllowed: persistedScale.decimalsAllowed,
         suspiciousLowThreshold: persistedScale.suspiciousLowThreshold,
+        ...(maxCriterionScores ? { maxCriterionScores } : {}),
       })
-    : getGradeScaleConfig(student.officialGroup.level);
+    : getGradeScaleConfig(
+        student.officialGroup.level,
+        maxCriterionScores ? { maxCriterionScores } : undefined,
+      );
 
   // RB04: officialGroupId siempre se deriva de Student.officialGroupId en servidor
   const derivedOfficialGroupId = student.officialGroupId;

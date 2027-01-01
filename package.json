@@ -10,6 +10,7 @@
     "test": "vitest run",
     "db:generate": "drizzle-kit generate",
     "db:init": "tsx src/db/init-local.ts",
+    "db:prepare-capture": "tsx src/db/prepare-capture-scenario.ts",
     "auth:init-admin": "tsx src/db/init-admin.ts"
   },
   "dependencies": {
