@@ -8,6 +8,7 @@ import {
 import type { CaptureWindowSpanishLabel } from "@/db/admin-dashboard";
 import type { AppDatabase } from "@/db/client";
 import { teachers } from "@/db/schema";
+import { getCaptureWindowPresentation } from "@/domain/academic/window-presentation";
 
 export type TeacherPortalAssignmentItem = {
   assignmentId: string;
@@ -53,6 +54,7 @@ export type TeacherPortalData = {
     opensAt?: string | null;
     closesAt?: string | null;
     windowTimingNote?: string | null;
+    configuredStatus?: CaptureWindowStatus | null;
   }>;
   assignments: TeacherPortalAssignmentItem[];
 };
@@ -191,35 +193,8 @@ export async function getAuthenticatedTeacherPortalData(
       : undefined;
     rawWindowRowByLevel.set(level, found);
 
-    let effectiveStatus: CaptureWindowStatus = "locked";
-    let windowTimingNote: string | null = null;
-
-    if (referenceTerm && found) {
-      const access = evaluateCaptureWindowAccess({
-        term: referenceTerm,
-        captureWindow: found,
-        academicLevel: level,
-        now,
-        submissionStatus: "pending",
-      });
-
-      if (access.canCapture) {
-        effectiveStatus = "active";
-      } else {
-        const isClosedState =
-          referenceTerm.status === "closed" ||
-          found.status === "closed" ||
-          access.issues.some(
-            (issue) => issue.code === "V29" && issue.field === "closesAt",
-          );
-        effectiveStatus = isClosedState ? "closed" : "locked";
-        if (found.status === "active") {
-          windowTimingNote = access.message;
-        }
-      }
-    } else if (referenceTerm?.status === "closed") {
-      effectiveStatus = "closed";
-    }
+    const presentation = getCaptureWindowPresentation(referenceTerm, found, level, now);
+    const effectiveStatus = presentation.effectiveStatus;
 
     effectiveWindowStatusByLevel.set(level, effectiveStatus);
 
@@ -233,7 +208,8 @@ export async function getAuthenticatedTeacherPortalData(
       statusLabel: mapWindowLabel(effectiveStatus),
       opensAt: found?.opensAt ?? null,
       closesAt: found?.closesAt ?? null,
-      windowTimingNote,
+      windowTimingNote: presentation.timingNote,
+      configuredStatus: presentation.configuredStatus,
     };
   });
 

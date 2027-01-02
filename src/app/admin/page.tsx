@@ -27,6 +27,7 @@ import {
   type UninitializedDatabaseReason,
 } from "@/db";
 import { requireAdmin } from "@/lib/auth";
+import { captureWindowStatusLabel } from "@/domain/academic/window-presentation";
 
 function formatIsoDateShort(isoValue: string | null): string | null {
   if (!isoValue) return null;
@@ -263,14 +264,14 @@ export default async function AdminDashboardPage() {
                 Cuentas docentes
               </Button>
               <Button
-                href="/demo/admin/revision"
+                href="/admin/revision"
                 variant="ghost"
                 size="sm"
                 leadingIcon={
-                  <ExternalLink className="h-3.5 w-3.5 text-muted-foreground" />
+                  <ClipboardCheck className="h-3.5 w-3.5 text-muted-foreground" />
                 }
               >
-                Revisión (Demo)
+                Revisión académica
               </Button>
               <Button
                 href="/demo/admin/documentos"
@@ -307,8 +308,9 @@ export default async function AdminDashboardPage() {
           />
 
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
-            {sortedWindows.map((win) => renderWindowStatusPill(win))}
+            {sortedWindows.map((win) => <div key={win.id} className="space-y-1"><p className="text-[11px] text-muted-foreground">Disponibilidad ahora</p>{renderWindowStatusPill(win)}<p className="text-[11px] text-muted-foreground">Configurada: {win.configuredStatus ? captureWindowStatusLabel(win.configuredStatus) : "Sin ventana"} · Fechas UTC</p>{win.timingNote ? <p className="max-w-xs text-[11px] text-muted-foreground">{win.timingNote}</p> : null}</div>)}
           </div>
+          <Button href="/admin/ventanas" variant="secondary" size="sm">Administrar ventanas</Button>
         </section>
 
         {/* Zona 3 — Indicadores globales del trimestre en una sola fila desde lg: */}

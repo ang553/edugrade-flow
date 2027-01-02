@@ -16,6 +16,7 @@ import { TeacherAssignmentsPanel } from "@/components/maestro/TeacherAssignments
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { MetricCard } from "@/components/ui/MetricCard";
+import { captureWindowStatusLabel } from "@/domain/academic/window-presentation";
 import {
   getAuthenticatedTeacherPortalData,
   getExistingRuntimeAuth,
@@ -118,7 +119,7 @@ export default async function AuthenticatedTeacherPage() {
     0,
   );
   const openWindowCount = assignments.filter(
-    (item) => item.windowStatus === "active",
+    (item) => item.canEditCapture,
   ).length;
   const validatedCount = assignments.filter(
     (item) => item.submissionStatus === "validated",
@@ -202,7 +203,7 @@ export default async function AuthenticatedTeacherPage() {
             />
 
             <div className="flex flex-wrap items-center gap-2">
-              {sortedWindows.map((win) => renderWindowStatusPill(win))}
+              {sortedWindows.map((win) => <div key={win.academicLevel} className="space-y-1"><p className="text-[11px] text-muted-foreground">Disponibilidad ahora</p>{renderWindowStatusPill(win)}<p className="text-[11px] text-muted-foreground">Configurada: {win.configuredStatus ? captureWindowStatusLabel(win.configuredStatus) : "Sin ventana"}</p>{win.windowTimingNote ? <p className="max-w-xs text-[11px] text-muted-foreground">{win.windowTimingNote}</p> : null}</div>)}
             </div>
           </div>
 

@@ -2,6 +2,7 @@
 
 import {
   ClipboardCheck,
+  CalendarClock,
   ClipboardList,
   Compass,
   FileSpreadsheet,
@@ -22,6 +23,8 @@ import {
 
 export type AppModuleName =
   | "Dashboard"
+  | "Revisión académica"
+  | "Ventanas de captura"
   | "Cuentas docentes"
   | "Capturas"
   | "Actas"
@@ -53,6 +56,20 @@ const adminNavItems: readonly NavItem[] = [
     moduleMatch: "Dashboard",
     exactPaths: ["/admin"],
     icon: <Home className={iconClass} aria-hidden="true" />,
+  },
+  {
+    label: "Revisión académica",
+    href: "/admin/revision",
+    moduleMatch: "Revisión académica",
+    exactPaths: ["/admin/revision"],
+    icon: <ClipboardCheck className={iconClass} aria-hidden="true" />,
+  },
+  {
+    label: "Ventanas de captura",
+    href: "/admin/ventanas",
+    moduleMatch: "Ventanas de captura",
+    exactPaths: ["/admin/ventanas"],
+    icon: <CalendarClock className={iconClass} aria-hidden="true" />,
   },
   {
     label: "Cuentas docentes",

@@ -19,6 +19,45 @@ Registra **solo decisiones aprobadas**, con fecha, motivo y alcance. No converti
 
 - **CAP-UX-02 — APROBADA por instrucción explícita del usuario:** retirar el botón y panel «Pegar desde Excel», conservar el pegado directo sobre celdas y «Validar errores», y explicar junto al botón existente cómo completar con cero los criterios cuyo máximo sea cero. No cambia reglas académicas, esquema, permisos ni persistencia. El usuario autoriza revisar, crear el commit y publicar la rama actual en GitHub si pasan los controles, conservando cambios y datos locales y excluyendo información privada. Esta autorización no incluye merge ni implementación de `REV-01`/`REV-02`.
 
+## Autorización y acuerdos de REV-01 — 2027-01-01
+
+- **REV-01-A — APROBADA su implementación por el usuario:** bandeja y detalle administrativos conectados, exclusivamente de consulta; conservar guardias, filtros, Modern Academic, IDs separados, historial de docentes desactivados y detalle íntegro de Inglés con grupo oficial por alumno. No habilitar validación ni correcciones, ni modificar ventanas, REV-02, Excel o la base local. Sin commit, push ni merge en este bloque.
+- **REV-LOTE-01 — APROBADA para una etapa posterior, sin autorizar implementarla ahora:** en lotes mixtos explicar las excluidas y validar solo las elegibles; un fallo técnico revierte ese subconjunto.
+- **REV-MATRICULA-01 — APROBADA para una etapa posterior, sin autorizar mutaciones ahora:** si cambia la matrícula después del envío, bloquear la validación y explicar la discrepancia sin borrar ni reasignar alumnos.
+- **REV-CONTEXTO-01 — APROBADA para la revisión ordinaria:** una entrega enviada con trimestre activo puede revisarse aunque la ventana docente esté cerrada; ello no autoriza excepciones sobre periodos cerrados.
+- **REV-VENTANAS-01 — DIFERIDA por decisión explícita del usuario:** el tratamiento de reaperturas y fechas vencidas se resolverá antes del bloque D. Los acuerdos anteriores no autorizan implementar B, C o D.
+
+## Autorización de REV-01-B — 2027-01-01
+
+- **REV-01-A — ACEPTACIÓN VISUAL REPORTADA por el usuario:** bandeja y detalle claros al consultar una entrega enviada de Español 1A y una entrega existente de Inglés con alumnos de tres grupos oficiales. Esta aceptación corresponde a A, no a las nuevas acciones de B.
+- **REV-01-B — APROBADA su implementación por instrucción explícita:** validación individual administrativa de entregas reales enviadas, con confirmación, permisos en servidor, comprobación académica y de matrícula dentro de una transacción, versión para conflictos, responsable y fecha inmutables ante repetición. Conservar cifras y datos originales del envío. Trimestre activo requerido; ventana docente cerrada permitida. Validar no significa aprobar académicamente la calificación.
+- **Límites vigentes:** pruebas de escritura únicamente en bases temporales ficticias; conservar base local y cambios sin commit de A. Sin validación por lote, devolución/corrección, edición de ventanas, REV-02, Excel, migraciones locales ni operaciones Git de escritura. La aceptación manual de B sigue siendo humana y posterior al gate técnico.
+
+## Autorización de REV-01-C — 2027-01-01
+
+- **REV-01-B — ACEPTACIÓN MANUAL REPORTADA por el usuario:** validó la entrega ficticia de Matemáticas 1A, recargó y confirmó persistencia de estado validado y conservación de las calificaciones 85, 92 y 75. El baseline de C comprueba esa validación mediante lectura sin escrituras.
+- **REV-01-C — APROBADA su implementación por instrucción explícita:** selección expresa de varias entregas en bandeja, revisión previa y confirmación; reutilización de reglas/permisos de B; clasificación de validadas, ya validadas, excluidas y conflictos. En selección mixta, explicar cada excluida y validar únicamente las elegibles confirmadas; fallo técnico revierte el subconjunto elegible completo. Comprobar de nuevo estado, permisos y elegibilidad en servidor y preservar Inglés por nivel indivisible, cifras y envío originales.
+- **Límites vigentes de C:** conservar trabajo sin commit de A/B y la base local, incluida la validación manual. Pruebas de escritura solo en bases temporales ficticias; sin seed/reset/limpieza/migración local, sin ventanas, REV-02, Excel ni operaciones Git de escritura. La aceptación manual de C queda pendiente del usuario tras QA técnico.
+
+## Autorización de ajuste visual de C y REV-01-D — 2027-01-01
+
+- **REV-01-C — PRUEBA MANUAL REPORTADA:** el usuario confirmó dos entregas ficticias validadas y una ya validada, con resultado persistente después de recargar. El baseline de D conserva 7 entregas y 25 calificaciones (5 validadas, 2 enviadas).
+- **Resultado de lote — AJUSTE DE PRESENTACIÓN APROBADO:** verde si todas las seleccionadas se validaron o ya estaban validadas y no hay problemas; amarillo para exclusiones/conflictos; rojo para fallo técnico que impida guardar. Resumen breve primero y detalle/motivos accesibles. No modificar reglas ni resultados persistidos del lote para cambiar su aspecto.
+- **REV-01-D — IMPLEMENTACIÓN APROBADA:** gestión de ventanas existentes para Secundaria y Preparatoria en trimestre activo, conforme al alcance ordinario del plan: consultar estado configurado, fechas y disponibilidad efectiva; permisos/fechas/versiones en servidor, aislamiento por nivel y coherencia entre dashboard y portal docente. Conservar identidad de ventana y estado del trimestre. No se autoriza esquema nuevo ni reapertura excepcional.
+- **Límite de auditoría — EXIGIDO POR EL USUARIO:** las reaperturas excepcionales requieren motivo e historial. La política de extensión de una ventana ya vencida sigue pendiente; no resolverla quitando o extendiendo fechas para evitar auditoría. Implementar bloqueo conservador de ese caso y documentar la decisión pendiente.
+- **Conservación:** mantener A/B/C y documentación sin commit y la base local con las validaciones manuales. Pruebas de escritura únicamente temporales ficticias; sin seed/reset/limpieza/migración local, REV-02, Excel ni operaciones Git de escritura.
+
+## Cierre UX de REV-01 — 2027-01-01
+
+- **APROBADO por instrucción explícita:** hacer visible y enfocar el formulario al editar una ventana; lectura de fechas en español sin milisegundos innecesarios, manteniendo UTC y los valores guardados. Las fechas agosto–diciembre/enero–mayo son ejemplos, no reglas fijas ni origen del semestre cursado por un grupo.
+- **Límites exigidos:** revisar el estado del resultado por lote sin validar nuevas entregas locales para una captura; conservar todo REV-01 y la base. Preparar/revisar el paquete de un futuro commit excluyendo datos privados, sin commit/push/merge. No se autoriza el modelo de semestres, REV-02 ni Excel. La propuesta académica anterior permanece como análisis, no como arquitectura institucional aprobada.
+
+## Aceptación y publicación de REV-01 — 2027-01-01
+
+- **ACEPTACIÓN VISUAL REPORTADA:** el usuario informa que Ángel completó la revisión pendiente del editor de ventanas (desplazamiento al formulario, calendario al seleccionarlo, cambios claros) y de la vista ficticia de resultados por lote (colores y mensajes entendibles). Se registra la aceptación de esos puntos, sin extenderla a pruebas no reportadas.
+- **GIT — AUTORIZACIÓN EXPLÍCITA:** registrar aceptación, revisar diff completo y archivos nuevos, crear commit y subirlo a `feature/rev-01-revision-administrativa`. Excluir bases, backups, credenciales, privados y el HTML ficticio externo. Esta instrucción posterior sustituye la prohibición de commit/push de los bloques anteriores para este cierre solamente; no autoriza merge a main.
+- **LÍMITES CONSERVADOS:** usar evidencia técnica existente y comprobar de nuevo solo lo justificado; conservar base y datos. Sin reset, limpieza, migraciones, implementación semestral, REV-02 ni Excel.
+
 ## Decisiones técnicas pendientes (requieren aprobación de Usuario + ChatGPT antes de sus bloques)
 
 Detalle de opciones en `docs/15-roadmap-implementacion-real.md` (§4):
