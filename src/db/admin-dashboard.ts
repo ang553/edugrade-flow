@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import { getCaptureWindowPresentation } from "../domain/academic/window-presentation";
 import type {
   AcademicLevel,
   CaptureSubmissionStatus,
@@ -39,6 +40,8 @@ export type AdminDashboardWindowItem = {
   levelLabel: "Secundaria" | "Preparatoria";
   status: CaptureWindowStatus;
   statusLabel: CaptureWindowSpanishLabel;
+  configuredStatus: CaptureWindowStatus | null;
+  timingNote: string | null;
   opensAt: string | null;
   closesAt: string | null;
   cycleName: string;
@@ -147,6 +150,7 @@ export type AdminDashboardDataResult =
 
 export type GetAdminDashboardDataOptions = {
   filePath?: string;
+  now?: Date | string;
 };
 
 function mapWindowStatusToSpanish(
@@ -373,6 +377,8 @@ export async function getAdminDashboardData(
       activeCycle.name,
       referenceTermRecord?.id ?? null,
       termNameLabel,
+      referenceTermRecord,
+      options?.now ?? new Date(),
     );
 
     const windowByLevel = new Map<AcademicLevel, AdminDashboardWindowItem>(
@@ -792,6 +798,8 @@ function orderedPathsForLevels(
   cycleName: string,
   termId: string | null,
   termName: string,
+  term: { id: string; cycleId: string; status: TermStatus } | null,
+  now: Date | string,
 ): AdminDashboardWindowItem[] {
   return levels.map((level) => {
     const found = termId
@@ -803,7 +811,8 @@ function orderedPathsForLevels(
         )
       : undefined;
 
-    const status: CaptureWindowStatus = found?.status ?? "locked";
+    const presentation = getCaptureWindowPresentation(term, found, level, now);
+    const status = presentation.effectiveStatus;
 
     return {
       id: found?.id ?? `unconfigured_${cycleId}_${termId ?? "none"}_${level}`,
@@ -811,6 +820,8 @@ function orderedPathsForLevels(
       levelLabel: formatLevelDisplay(level),
       status,
       statusLabel: mapWindowStatusToSpanish(status),
+      configuredStatus: presentation.configuredStatus,
+      timingNote: presentation.timingNote,
       opensAt: found?.opensAt ?? null,
       closesAt: found?.closesAt ?? null,
       cycleName,

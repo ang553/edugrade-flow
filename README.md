@@ -1,10 +1,14 @@
 # EduGrade Flow
 
-Aplicación web para capturar, validar y generar de forma simulada actas y boletas escolares a partir de calificaciones capturadas por maestros.
+Aplicación web con captura y revisión académica persistidas en SQLite. La generación de actas y boletas permanece en modo demo.
 
 EduGrade Flow es un proyecto de portafolio basado en un flujo escolar real, donde la captura de calificaciones, la revisión administrativa y la generación de reportes se realizan de forma manual o repetitiva.
 
 > Este repositorio usa únicamente datos ficticios o anonimizados. No contiene información real de alumnos, maestros, formularios, calificaciones ni archivos internos de ninguna institución.
+
+**REV-01** conecta bandeja/detalle, validación individual y por lote, y gestión ordinaria de ventanas existentes. Incluye guardias administrativas, control de versiones y pruebas con bases temporales ficticias. El cierre técnico, la aceptación humana reportada y el inventario de publicación están en [docs/17-cierre-rev-01-y-paquete-commit.md](docs/17-cierre-rev-01-y-paquete-commit.md).
+
+El usuario reportó la aceptación visual del resultado por lote y del editor de ventanas, completando el cierre de REV-01. El modelo de semestres e historial, las correcciones de REV-02, las reaperturas auditadas y la exportación Excel real no están implementados. Las fechas son configurables; los ejemplos de meses no determinan el semestre cursado por un grupo. Las descripciones antiguas de la demo que siguen se conservan como contexto del proyecto.
 
 ---
 
